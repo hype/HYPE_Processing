@@ -97,7 +97,7 @@ Delete the old `reference` folder first, so pages for removed classes do not lin
 ### Documentation
 The reference ships with the library: open `HYPE/reference/index.html` in a browser.
 
-The examples gallery is at https://hype.github.io/HYPE_Processing/ (served from the `docs` folder).
+The examples gallery is at https://www.hypeframework.io/ (served from the `docs` folder).
 
 ### Contributors
 James Cruz, [Benjamin Fox](https://github.com/tracerstar), [Christopher Tino](https://github.com/christophertino)
