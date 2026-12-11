@@ -25,37 +25,37 @@ void setup() {
 	s = 200;
 	m = s/2;
 
-// ************************************************** / ROW 1
+// ************************************************** ROW 1
 
-	d1 = (HPath) new HPath().triangle( H.ISOCELES, H.TOP );
+	d1 = new HPath().triangle( H.ISOCELES, H.TOP );
 	d1.size(s).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(m,m).loc(w-275, h-275);
 
-	d2 = (HPath) new HPath().triangle( H.ISOCELES, H.RIGHT );
+	d2 = new HPath().triangle( H.ISOCELES, H.RIGHT );
 	d2.size(s).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(m,m).loc(w, h-275);
 
-	d3 = (HPath) new HPath().triangle( H.ISOCELES, H.BOTTOM );
+	d3 = new HPath().triangle( H.ISOCELES, H.BOTTOM );
 	d3.size(s).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(m,m).loc(w+275, h-275);
 
-// ************************************************** / ROW 2
+// ************************************************** ROW 2
 
-	d4 = (HPath) new HPath().triangle( H.RIGHT, H.TOP_LEFT );
+	d4 = new HPath().triangle( H.RIGHT, H.TOP_LEFT );
 	d4.size(s).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(m,m).loc(w-275, h);
 
-	d5 = (HPath) new HPath().triangle( H.RIGHT, H.TOP_RIGHT );
+	d5 = new HPath().triangle( H.RIGHT, H.TOP_RIGHT );
 	d5.size(s).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(m,m).loc(w, h);
 
-	d6 = (HPath) new HPath().triangle( H.RIGHT, H.BOTTOM_LEFT );
+	d6 = new HPath().triangle( H.RIGHT, H.BOTTOM_LEFT );
 	d6.size(s).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(m,m).loc(w+275, h);
 
-// ************************************************** / ROW 3
+// ************************************************** ROW 3
 
-	d7 = (HPath) new HPath().triangle( H.EQUILATERAL, H.TOP );
+	d7 = new HPath().triangle( H.EQUILATERAL, H.TOP );
 	d7.size(s).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(m,m).loc(w-275, h+275);
 
-	d8 = (HPath) new HPath().triangle( H.EQUILATERAL, H.RIGHT );
+	d8 = new HPath().triangle( H.EQUILATERAL, H.RIGHT );
 	d8.size(s).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(m,m).loc(w, h+275);
 
-	d9 = (HPath) new HPath().triangle( H.EQUILATERAL, H.BOTTOM );
+	d9 = new HPath().triangle( H.EQUILATERAL, H.BOTTOM );
 	d9.size(s).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(m,m).loc(w+275, h+275);
 }
 
@@ -94,7 +94,7 @@ void visualizeHelper() {
 	ellipse(d5.x(), d5.y(), 6, 6);
 	ellipse(d6.x(), d6.y(), 6, 6);
 
-	ellipse(d7.x(), d8.y(), 6, 6);
+	ellipse(d7.x(), d7.y(), 6, 6);
 	ellipse(d8.x(), d8.y(), 6, 6);
 	ellipse(d9.x(), d9.y(), 6, 6);
 

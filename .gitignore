@@ -1,4 +1,5 @@
 /HYPE/resources/build.properties
+/HYPE/examples/z_deprecated_drawStage_examples/
 
 ## Java template
 *.class

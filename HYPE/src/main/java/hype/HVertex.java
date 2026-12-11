@@ -1,8 +1,6 @@
 package hype;
 
-import hype.extended.colorist.HColorField;
 import hype.extended.colorist.HColorPool;
-import hype.extended.colorist.HPixelColorist;
 import hype.interfaces.HLocatable;
 import processing.core.PApplet;
 import processing.core.PGraphics;
@@ -432,17 +430,13 @@ public class HVertex implements HLocatable {
 					alphaStroke = path.alphaPc() * 255;
 				}
 
-				int clr = 0;
+				// a color pool gives each vertex one random color, picked once by HPath and remembered
+				// every other colorist is asked for the color at this vertex
+				int clr;
 				if (path.vertexColor instanceof HColorPool) {
 					clr = vertexPoolColor;
-				}
-				if (path.vertexColor instanceof HPixelColorist) {
-					HPixelColorist c = (HPixelColorist) path.vertexColor;
-					clr = c.getColor(path.x() + drX, path.y() + drY);
-				}
-				if (path.vertexColor instanceof HColorField) {
-					HColorField c = (HColorField) path.vertexColor;
-					clr = c.getColor(path.x() + drX, path.y() + drY, path.fill());
+				} else {
+					clr = path.vertexColor.getColor(path.x() + drX, path.y() + drY, path.fill());
 				}
 
 				if (path.vertexColor.appliesFill()) {

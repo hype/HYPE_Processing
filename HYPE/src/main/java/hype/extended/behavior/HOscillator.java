@@ -4,13 +4,32 @@ import hype.HBehavior;
 import hype.HDrawable;
 import hype.HDrawable3D;
 import hype.interfaces.HConstants;
+import hype.interfaces.HValue;
 import hype.HMath;
 import processing.core.PApplet;
-import processing.core.PVector;
 
 import java.util.ArrayList;
 
-public class HOscillator extends HBehavior {
+/**
+ * A wave: a value that swings between two ends of a range.
+ *
+ *     oscR.run();
+ *     d1.rotation( oscR.cur() ).draw(this.g);
+ *
+ * `run()` moves the wave on by one frame and needs no target. Read the
+ * value with `cur()`; with a two- or three-value `range()`, read the others
+ * with `cur2()` and `cur3()`.
+ *
+ * The old way still works: give it a `target()` and a `property()` and let
+ * `H.drawStage()` run it. Two things only happen that way:
+ *
+ * - On a 3D target the third value of the range is set to the second on
+ *   every frame, so a six-value `range()` cannot drive a box.
+ * - `range(a, b)` fills the third value only when a 3D target was set
+ *   before it. With `run()` and no target, use `cur()` and the third value
+ *   does not matter.
+ */
+public class HOscillator extends HBehavior implements HValue {
 	private HDrawable target;
 	private float min1, min2, min3;
 	private float rel1, rel2, rel3;
@@ -19,11 +38,12 @@ public class HOscillator extends HBehavior {
 	private float map1, map2, map3;
 	private float origw, origh, origd;
 	private float step, speed, freq;
-	private float clip_min, _clip_max;
+	private float clipMin, clipMax;
 	private float offset;
 	private boolean clip;
 	private int property, waveform, tick;
 	private float startStep;
+	private float lastRaw;
 
 	private ArrayList<HOscillator> amplifiers, reducers;
 
@@ -53,16 +73,28 @@ public class HOscillator extends HBehavior {
 		return this;
 	}
 
+	/** Keeps the value between these two numbers, cutting the wave off flat beyond them. */
 	public HOscillator clipping(float clipMin, float clipMax) {
 		clip = true;
-		this.clip_min = clipMin;
-		_clip_max = clipMax;
+		this.clipMin = clipMin;
+		this.clipMax = clipMax;
 		return this;
 	}
 
-	/** @deprecated */
+	/**
+	 * Returns a new oscillator with the same settings, at the same point
+	 * in its wave. The copy has no target.
+	 */
 	public HOscillator createCopy() {
 		HOscillator copy = new HOscillator();
+		copy.clip = clip;
+		copy.clipMin = clipMin;
+		copy.clipMax = clipMax;
+		copy.offset = offset;
+		copy.startStep = startStep;
+		copy.tick = tick;
+		for (HOscillator w : amplifiers) copy.amplifiers.add(w.createCopy());
+		for (HOscillator w : reducers) copy.reducers.add(w.createCopy());
 		copy.min1 = min1;
 		copy.min2 = min2;
 		copy.min3 = min3;
@@ -120,6 +152,23 @@ public class HOscillator extends HBehavior {
 	public HOscillator synchStep(float stepDegrees, float tick) {
 		currentStep(stepDegrees + tick * speed);
 		return this;
+	}
+
+	/** True when `clipping()` was set. */
+	public boolean clips() {
+		return clip;
+	}
+
+	public float clippingMin() {
+		return clipMin;
+	}
+
+	public float clippingMax() {
+		return clipMax;
+	}
+
+	public float offset() {
+		return offset;
 	}
 
 	public HOscillator offset(float offset) {
@@ -282,12 +331,18 @@ public class HOscillator extends HBehavior {
 		return waveform;
 	}
 
-	/** @deprecated */
+	// OLD NAME / still works, same as run() / returns the raw wave, between -1 and 1
 	public float nextRaw() {
-		return run();
+		run();
+		return lastRaw;
 	}
 
-	public float run() {
+	/**
+	 * Moves the wave on by one frame. Call this once a frame, then read the
+	 * value with `cur()`.
+	 */
+	@Override
+	public void run() {
 		float deg = (step * freq) % 360;
 		float rawVal;
 		switch(waveform) {
@@ -332,24 +387,24 @@ public class HOscillator extends HBehavior {
 
 		//handle clipping
 		if (clip) {
-			if (map1 > _clip_max) {
-				map1 = _clip_max;
+			if (map1 > clipMax) {
+				map1 = clipMax;
 			}
-			if (map2 > _clip_max) {
-				map2 = _clip_max;
+			if (map2 > clipMax) {
+				map2 = clipMax;
 			}
-			if (map3 > _clip_max) {
-				map3 = _clip_max;
+			if (map3 > clipMax) {
+				map3 = clipMax;
 			}
 
-			if (map1 < clip_min) {
-				map1 = clip_min;
+			if (map1 < clipMin) {
+				map1 = clipMin;
 			}
-			if (map2 < clip_min) {
-				map2 = clip_min;
+			if (map2 < clipMin) {
+				map2 = clipMin;
 			}
-			if (map3 < clip_min) {
-				map3 = clip_min;
+			if (map3 < clipMin) {
+				map3 = clipMin;
 			}
 		}
 
@@ -364,19 +419,24 @@ public class HOscillator extends HBehavior {
 		step += speed;
 		tick++;
 
-		return rawVal;
+		lastRaw = rawVal;
 	}
 
+	/** The value for the current frame: the wave mapped onto `range()`, plus `relativeVal()`. */
+	@Override
 	public float cur()  { return cur1; }
+	@Override
 	public float cur1() { return cur1; }
+	@Override
 	public float cur2() { return cur2; }
+	@Override
 	public float cur3() { return cur3; }
 
 	public float map1() { return map1;}
 	public float map2() { return map2;}
 	public float map3() { return map3;}
 
-	/** @deprecated */
+	// OLD NAMES / still work, same as cur(), cur1(), cur2(), cur3()
 	public float curr()  { return cur();  }
 	public float curr1() { return cur1(); }
 	public float curr2() { return cur2(); }
@@ -397,34 +457,7 @@ public class HOscillator extends HBehavior {
 		}
 
 		run();
-		float v1 = cur1;
-		float v2 = cur2;
-		float v3 = cur3;
-
-		switch(property) {
-		case HConstants.WIDTH:		target.width(v1); break;
-		case HConstants.HEIGHT:		target.height(v1); break;
-		case HConstants.SCALE:
-			v1 *= origw;
-			v2 *= origh;
-			v3 *= origd;
-		case HConstants.SIZE: 		target.size(new PVector(v1, v2, v3)); break;
-		case HConstants.ALPHA:		target.alpha(Math.round(v1)); break;
-		case HConstants.X:			target.x(v1); break;
-		case HConstants.Y:			target.y(v1); break;
-		case HConstants.Z:			target.z(v1); break;
-		case HConstants.LOCATION:	target.loc(v1, v2, v3); break;
-		case HConstants.ROTATIONX:	target.rotationX(v1); break;
-		case HConstants.ROTATIONY:	target.rotationY(v1); break;
-		case HConstants.ROTATIONZ:	target.rotationZ(v1); break;
-		case HConstants.DROTATIONX:	target.rotateX(v1); break;
-		case HConstants.DROTATIONY:	target.rotateY(v1); break;
-		case HConstants.DROTATIONZ:	target.rotateZ(v1); break;
-		case HConstants.DX:			target.move(v1, 0); break;
-		case HConstants.DY:			target.move(0, v1); break;
-		case HConstants.DLOC:		target.move(v1, v1); break;
-		default: break;
-		}
+		writeProperty(target, property, cur1, cur2, cur3, origw, origh, origd);
 	}
 
 	@Override

@@ -23,23 +23,23 @@ void setup() {
 	w = stageW/2;
 	h = stageH/2;
 
-// ************************************************** / ROW 1
+// ************************************************** ROW 1
 
-	d1 = (HPath) new HPath().polygon( 3 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h-275);
-	d2 = (HPath) new HPath().polygon( 4 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h-275);
-	d3 = (HPath) new HPath().polygon( 5 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h-275);
+	d1 = new HPath().polygon( 3 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h-275);
+	d2 = new HPath().polygon( 4 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h-275);
+	d3 = new HPath().polygon( 5 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h-275);
 
-// ************************************************** / ROW 2
+// ************************************************** ROW 2
 
-	d4 = (HPath) new HPath().polygon( 6 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h);
-	d5 = (HPath) new HPath().polygon( 7 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h);
-	d6 = (HPath) new HPath().polygon( 8 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h);
+	d4 = new HPath().polygon( 6 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h);
+	d5 = new HPath().polygon( 7 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h);
+	d6 = new HPath().polygon( 8 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h);
 
-// ************************************************** / ROW 3
+// ************************************************** ROW 3
 
-	d7 = (HPath) new HPath().polygon( 9 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h+275);
-	d8 = (HPath) new HPath().polygon( 10 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h+275);
-	d9 = (HPath) new HPath().polygon( 11 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h+275);
+	d7 = new HPath().polygon( 9 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).rotation(-90).loc(w-275, h+275);
+	d8 = new HPath().polygon( 10 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).rotation(-90).loc(w, h+275);
+	d9 = new HPath().polygon( 11 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).rotation(-90).loc(w+275, h+275);
 }
 
 void draw() {
@@ -77,7 +77,7 @@ void visualizeHelper() {
 	ellipse(d5.x(), d5.y(), 6, 6);
 	ellipse(d6.x(), d6.y(), 6, 6);
 
-	ellipse(d7.x(), d8.y(), 6, 6);
+	ellipse(d7.x(), d7.y(), 6, 6);
 	ellipse(d8.x(), d8.y(), 6, 6);
 	ellipse(d9.x(), d9.y(), 6, 6);
 

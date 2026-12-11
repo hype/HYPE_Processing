@@ -31,23 +31,22 @@ void setup() {
 	h = stageH/2; // move the origin (0,0) to the center of the stage / y
 	m = stageW/4; // margin = 1/4 of the stage stageW
 
-	r1 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
 
 	// create 6 orange inner cylinders / no textures
-	d0_1 = (HCylinder) new HCylinder().depth(dSize).width(dSize).height(dSize*1.75).noStroke().fill(#FF3300).loc(w-m, h-m);
-	d0_2 = (HCylinder) d0_1.createCopy().loc(w,   h-m);
-	d0_3 = (HCylinder) d0_1.createCopy().loc(w+m, h-m);
-	d0_4 = (HCylinder) d0_1.createCopy().loc(w-m, h+m);
-	d0_5 = (HCylinder) d0_1.createCopy().loc(w,   h+m);
-	d0_6 = (HCylinder) d0_1.createCopy().loc(w+m, h+m);
+	d0_1 = new HCylinder().depth(dSize).width(dSize).height(dSize*1.75).noStroke().fill(#FF3300).loc(w-m, h-m);
+	d0_2 = d0_1.createCopy().loc(w,   h-m);
+	d0_3 = d0_1.createCopy().loc(w+m, h-m);
+	d0_4 = d0_1.createCopy().loc(w-m, h+m);
+	d0_5 = d0_1.createCopy().loc(w,   h+m);
+	d0_6 = d0_1.createCopy().loc(w+m, h+m);
 
-
-	d1_1 = (HCylinder) d0_1.createCopy().texture(pathToData + "tex1.png").depth(d0_1.depth()*1.2).width(d0_1.width()*1.2).height(d0_1.height()*1.2).fill(#FFFFFF);
-	d1_2 = (HCylinder) d0_2.createCopy().texture(pathToData + "tex2.png").depth(d0_2.depth()*1.2).width(d0_2.width()*1.2).height(d0_2.height()*1.2).fill(#FFFFFF);
-	d1_3 = (HCylinder) d0_3.createCopy().texture(pathToData + "tex3.png").depth(d0_3.depth()*1.2).width(d0_3.width()*1.2).height(d0_3.height()*1.2).fill(#FFFFFF);
-	d1_4 = (HCylinder) d0_4.createCopy().texture(pathToData + "tex4.png").depth(d0_4.depth()*1.2).width(d0_4.width()*1.2).height(d0_4.height()*1.2).fill(#FFFFFF);
-	d1_5 = (HCylinder) d0_5.createCopy().texture(pathToData + "tex5.png").depth(d0_5.depth()*1.2).width(d0_5.width()*1.2).height(d0_5.height()*1.2).fill(#FFFFFF);
-	d1_6 = (HCylinder) d0_6.createCopy().texture(pathToData + "tex6.png").depth(d0_6.depth()*1.2).width(d0_6.width()*1.2).height(d0_6.height()*1.2).fill(#FFFFFF);
+	d1_1 = d0_1.createCopy().texture(pathToData + "tex1.png").depth(d0_1.depth()*1.2).width(d0_1.width()*1.2).height(d0_1.height()*1.2).fill(#FFFFFF);
+	d1_2 = d0_2.createCopy().texture(pathToData + "tex2.png").depth(d0_2.depth()*1.2).width(d0_2.width()*1.2).height(d0_2.height()*1.2).fill(#FFFFFF);
+	d1_3 = d0_3.createCopy().texture(pathToData + "tex3.png").depth(d0_3.depth()*1.2).width(d0_3.width()*1.2).height(d0_3.height()*1.2).fill(#FFFFFF);
+	d1_4 = d0_4.createCopy().texture(pathToData + "tex4.png").depth(d0_4.depth()*1.2).width(d0_4.width()*1.2).height(d0_4.height()*1.2).fill(#FFFFFF);
+	d1_5 = d0_5.createCopy().texture(pathToData + "tex5.png").depth(d0_5.depth()*1.2).width(d0_5.width()*1.2).height(d0_5.height()*1.2).fill(#FFFFFF);
+	d1_6 = d0_6.createCopy().texture(pathToData + "tex6.png").depth(d0_6.depth()*1.2).width(d0_6.width()*1.2).height(d0_6.height()*1.2).fill(#FFFFFF);
 }
 
 void draw() {

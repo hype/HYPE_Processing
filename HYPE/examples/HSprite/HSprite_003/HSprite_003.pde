@@ -29,20 +29,20 @@ void setup() {
 	i2 = loadImage(pathToData + "tex2.png");
 	i3 = loadImage(pathToData + "tex3.png");
 
-	d1 = (HSprite) new HSprite().texture(i1).size(280, 280).loc(w-440, h-440);
-	d2 = (HSprite) d1.createCopy().size(590, 280).loc(w-150, h-440);
+	d1 = new HSprite().texture(i1).size(280, 280).loc(w-440, h-440);
+	d2 = d1.createCopy().size(590, 280).loc(w-150, h-440);
 
-	d3 = (HSprite) new HSprite().texture(i2).size(280, 530).loc(w-440, h-150);
-	d4 = (HSprite) d3.createCopy().size(230, 230).loc(w-150, h-150);
-	d5 = (HSprite) d3.createCopy().size(170, 170).loc(w+90, h-150);
-	d6 = (HSprite) d3.createCopy().size(110, 110).loc(w+270, h-150);
-	d7 = (HSprite) d3.createCopy().size(50, 50).loc(w+390, h-150);
+	d3 = new HSprite().texture(i2).size(280, 530).loc(w-440, h-150);
+	d4 = d3.createCopy().size(230, 230).loc(w-150, h-150);
+	d5 = d3.createCopy().size(170, 170).loc(w+90, h-150);
+	d6 = d3.createCopy().size(110, 110).loc(w+270, h-150);
+	d7 = d3.createCopy().size(50, 50).loc(w+390, h-150);
 
-	d8 = (HSprite) new HSprite().texture(i3).size(280, 50).loc(w-440, h+390);
-	d9 = (HSprite)  d8.createCopy().size(230, 350).loc(w-150, h+90);
-	d10 = (HSprite) d8.createCopy().size(170, 410).loc(w+90, h+30);
-	d11 = (HSprite) d8.createCopy().size(110, 470).loc(w+270, h-30);
-	d12 = (HSprite) d8.createCopy().size(50, 530).loc(w+390, h-90);
+	d8 = new HSprite().texture(i3).size(280, 50).loc(w-440, h+390);
+	d9 = d8.createCopy().size(230, 350).loc(w-150, h+90);
+	d10 = d8.createCopy().size(170, 410).loc(w+90, h+30);
+	d11 = d8.createCopy().size(110, 470).loc(w+270, h-30);
+	d12 = d8.createCopy().size(50, 530).loc(w+390, h-90);
 }
 
 void draw() {
@@ -72,7 +72,7 @@ void visualizeHelper() {
 
 	strokeWeight(2);
 	stroke(#0095a8);
-	fill(#333333); 
+	fill(#333333);
 	ellipse(d1.x(), d1.y(), 6, 6);
 	ellipse(d2.x(), d2.y(), 6, 6);
 	ellipse(d3.x(), d3.y(), 6, 6);

@@ -9,17 +9,20 @@ color clrBg  = #242424;
 
 HRect d1, d2, d3;
 
+// **************************************************
+
 void settings() {
 	size(stageW, stageH, P3D);
+	// fullScreen();
 }
 
 void setup() {
 	H.init(this);
 	background(clrBg);
 
-	w = stageW/2; // move the origin (0,0) to the center of the stage / x
-	h = stageH/2; // move the origin (0,0) to the center of the stage / y
-	m = stageW/5; // create a margin to space the items out evenly
+	w = stageW/2;            // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;            // move the origin (0,0) to the center of the stage / y
+	m = stageW/5;            // create a margin to space the items out evenly
 
 	d1 = new HRect(100);     // create a new HRect object and size
 	d1.rounding(10);         // set corner rounding
@@ -28,7 +31,7 @@ void setup() {
 	d1.fill(#FF6600);        // set fill color
 	d1.anchorAt(H.CENTER);   // set where anchor point is / key point for rotation and positioning
 	d1.rotation(45);         // set rotation of the rect
-	d1.loc(m*1, h);   // set x and y location
+	d1.loc(m*1, h);          // set x and y location
 
 	// here's the same code / with method chaining
 
@@ -52,7 +55,7 @@ void setup() {
 void draw() {
 	background(clrBg);
 
-	d1.draw(this.g); // object.draw(where to draw) / this.g refers to processing stage
+	d1.draw(this.g);         // object.draw(where to draw) / this.g refers to processing stage
 	d2.draw(this.g);
 	d3.draw(this.g);
 
@@ -74,7 +77,7 @@ void draw() {
 
 void visualizeHelper() {
 
-// visualize the center of the stage
+	// visualize the center of the stage
 
 	strokeWeight(1);
 	stroke(#666666);
@@ -82,7 +85,7 @@ void visualizeHelper() {
 	line(0, h, stageW, h);
 	line(w, 0, w, stageH);
 
-// keep track of the FPS in the title bar
+	// keep track of the FPS in the title bar
 
 	surface.setTitle(
 		"FPS: " + (int)frameRate

@@ -10,6 +10,23 @@ import java.util.ArrayList;
 
 import static processing.core.PApplet.map;
 
+/**
+ * Forces that pull objects in, or push them away, as long as the objects
+ * are inside the reach of a force. An object the forces no longer reach
+ * glides back to where it started.
+ *
+ *     attractor.run();
+ *     for (int i = 0; i < numAssets; ++i) d[i].draw(this.g);
+ *
+ * Hand it the objects with `addTarget(d)`; `run()` moves every one of
+ * them. Place an object before adding it: the spot it has at that moment
+ * is its home, the place it returns to. `resetOrigin(d)` sets the home
+ * again for an object that was moved afterwards.
+ *
+ * The old way still works: `H.drawStage()` runs it once it has a target.
+ *
+ * `debugMode(true)` paints every object that is on the move red.
+ */
 public class HAttractor extends HBehavior {
 	private HLinkedHashSet<HAttracted> targets;
 	private ArrayList<HAttractionForce> forces;
@@ -79,8 +96,43 @@ public class HAttractor extends HBehavior {
 		return this;
 	}
 
+	/** Stops moving this object. It stays where it is. */
+	public HAttractor removeTarget(HDrawable d) {
+		HAttracted h = attracted(d);
+		if(h != null) {
+			targets.remove(h);
+			if(targets.size() <= 0) unregister();
+		}
+		return this;
+	}
+
+	/** Makes the spot the object is at right now its home, the place it returns to. */
+	public HAttractor resetOrigin(HDrawable d) {
+		HAttracted h = attracted(d);
+		if(h != null) {
+			h.origin.set(d.x(), d.y(), d.z());
+			h.destination.set(d.x(), d.y(), d.z());
+			h.location.set(d.x(), d.y(), d.z());
+		}
+		return this;
+	}
+
+	public int numTargets() {
+		return targets.size();
+	}
+
+	public int numForces() {
+		return forces.size();
+	}
+
+	private HAttracted attracted(HDrawable d) {
+		for(HAttracted h : targets) if(h.target == d) return h;
+		return null;
+	}
+
+	/** Moves every target by one frame. Call this once a frame, then draw the targets. */
 	@Override
-	public void runBehavior(PApplet app) {
+	public void run() {
 		int forceCount = forces.size();
 
 		// for each target
@@ -122,6 +174,11 @@ public class HAttractor extends HBehavior {
 
 			h.update(debug);
 		}
+	}
+
+	@Override
+	public void runBehavior(PApplet app) {
+		run();
 	}
 
 	@Override
@@ -249,16 +306,37 @@ public class HAttractor extends HBehavior {
 			radius = r;
 		}
 
-		public void loc(float x, float y) {
-			loc(x, y, 0);
+		public HAttractionForce loc(float x, float y) {
+			return loc(x, y, 0);
 		}
 
-		public void loc(float x, float y, float z) {
+		public HAttractionForce loc(float x, float y, float z) {
 			loc.x = x;
 			loc.y = y;
 			loc.z = z;
+			return this;
 		}
 
+		public PVector loc() {
+			return loc;
+		}
+
+		/** How far the force reaches. */
+		public HAttractionForce radius(float r) {
+			radius = r;
+			return this;
+		}
+
+		public float radius() {
+			return radius;
+		}
+
+		/** True pulls objects in, false pushes them away. */
+		public void setAttraction(boolean b) {
+			setAttaction(b);
+		}
+
+		// OLD NAME / misspelled / still works, same as setAttraction()
 		public void setAttaction(boolean b) {
 			if (b == true) {
 				attractMode();

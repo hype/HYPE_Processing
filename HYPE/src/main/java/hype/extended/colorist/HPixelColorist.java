@@ -1,164 +1,45 @@
-/**
- * Updated July 2016 - now can size and position the image used for HPixelColorist
- * New positioning options are .loc(x,y) or can use .offsetX(x) and .offsetY(y)
- * Size options are .autoSize() and .size(width/height) or can separately use .height() or .width()
- * If you find any issues or have any feedback, you can contact me via twitter (@Garth_D) *
- */
-
 package hype.extended.colorist;
 
 import hype.H;
 import hype.HDrawable;
-import hype.HImage;
 import hype.interfaces.HColorist;
 import hype.interfaces.HImageHolder;
+
 import processing.core.PImage;
 import processing.core.PVector;
 
-import static processing.core.PApplet.abs;
-
+/**
+ * Takes its colors from the pixels of an image: an object at x, y gets the
+ * color of the pixel at x, y.
+ *
+ * To read a single color from an image that is also drawn on the stage,
+ * `HImage.getColor(x, y)` does the same job without a colorist.
+ */
 public class HPixelColorist implements HColorist, HImageHolder {
-	private PImage img;
+	private PImage source;   // the image as it was given / never changed
+	private PImage img;      // the image the colors are read from / a resized copy when a size is set
+	private boolean prepared;
 	private boolean fillFlag, strokeFlag;
-	private float offsetX = 0;
-	private float offsetY = 0;
-	private int imgHeight = 0;
-	private int imgWidth = 0;
+	private float offsetX, offsetY;
+	private int imgWidth, imgHeight;
 	private boolean autoSize;
+
+	// CONSTRUCTORS //
 
 	public HPixelColorist() {
 		fillAndStroke();
 	}
 
-	public HPixelColorist loc(float x, float y) {
-		offsetX(x);
-		offsetY(y);
-		return this;
-	}
-
-	public PVector loc() {
-		return new PVector(offsetX, offsetY);
-	}
-
-	public HPixelColorist offsetX(float x) {
-		float tx = x < 0 ? abs(x) : -x;
-		offsetX = tx;
-		return this;
-	}
-
-	public float offsetX() {
-		return offsetX;
-	}
-
-	public HPixelColorist offsetY(float y) {
-		float ty = y < 0 ? abs(y) : -y;
-		offsetY = ty;
-		return this;
-	}
-
-	public float offsetY() {
-		return offsetY;
-	}
-
-	public HPixelColorist autoSize() {
-		if (imgHeight == 0 && imgWidth == 0) {
-			autoSize = true;
-			image(img);
-		}
-		return this;
-	}
-
-	public HPixelColorist size(int w, int h) {
-		width(w);
-		height(h);
-		image(img);
-		return this;
-	}
-
-	public PVector size() {
-		return new PVector(imgWidth, imgHeight);
-	}
-
-	public HPixelColorist width(int w) {
-		if (autoSize == false) {
-			if (w < 0) {
-				w = abs(w);
-			}
-			imgWidth = w;
-			image(img);
-		}
-		return this;
-	}
-
-	public int width() {
-		return imgWidth;
-	}
-
-	public HPixelColorist height(int h) {
-		if (autoSize == false) {
-			if (h < 0) {
-				h = abs(h);
-			}
-			imgHeight = h;
-			image(img);
-		}
-		return this;
-	}
-
-	public int height() {
-		return imgHeight;
-	}
-
+	/**
+	 * @param imgArg A PImage, an HImage (or anything else that holds an
+	 *               image), or the file name of an image.
+	 */
 	public HPixelColorist(Object imgArg) {
 		this();
 		image(imgArg);
 	}
 
-	@Override
-	public HPixelColorist image(Object imgArg) {
-		img = H.getImage(imgArg);
-
-		if (autoSize) {
-			imgWidth = H.app().width;
-			imgHeight = H.app().height;
-		}
-
-		if (imgWidth != 0 && imgHeight != 0) {
-			img.resize(imgWidth, imgHeight);
-		}
-
-		return this;
-	}
-
-	@Override
-	public PImage image() {
-		return img;
-	}
-
-	/** @deprecated */
-	public HPixelColorist setImage(Object imgArg) {
-		if (imgArg instanceof PImage) {
-			img = (PImage) imgArg;
-		} else if (imgArg instanceof HImage) {
-			img = ((HImage) imgArg).image();
-		} else if (imgArg instanceof String) {
-			img = H.app().loadImage((String) imgArg);
-		} else if (imgArg == null) {
-			img = null;
-		}
-		return this;
-	}
-
-	/** @deprecated */
-	public PImage getImage() {
-		return img;
-	}
-
-	public int getColor(float x, float y) {
-		x = abs(x);
-		y = abs(y);
-		return (img == null) ? 0 : img.get(Math.round(x + offsetX), Math.round(y + offsetY));
-	}
+	// WHAT TO COLOR //
 
 	@Override
 	public HPixelColorist fillOnly() {
@@ -190,6 +71,149 @@ public class HPixelColorist implements HColorist, HImageHolder {
 		return strokeFlag;
 	}
 
+	// THE IMAGE //
+
+	@Override
+	public HPixelColorist image(Object imgArg) {
+		source = H.getImage(imgArg);
+		prepared = false;
+		return this;
+	}
+
+	/**
+	 * Returns the image the colors are read from. When a size is set this
+	 * is a resized copy, not the image that was given.
+	 */
+	@Override
+	public PImage image() {
+		prepare();
+		return img;
+	}
+
+	/** @deprecated use image(imgArg) */
+	public HPixelColorist setImage(Object imgArg) {
+		return image(imgArg);
+	}
+
+	/** @deprecated use image() */
+	public PImage getImage() {
+		return image();
+	}
+
+	// WHERE THE IMAGE SITS //
+
+	/**
+	 * Moves the image, as if its top left corner sat at `x`, `y` on the
+	 * stage instead of at 0, 0.
+	 */
+	public HPixelColorist loc(float x, float y) {
+		offsetX = x;
+		offsetY = y;
+		return this;
+	}
+
+	public PVector loc() {
+		return new PVector(offsetX, offsetY);
+	}
+
+	public HPixelColorist offsetX(float x) {
+		offsetX = x;
+		return this;
+	}
+
+	public float offsetX() {
+		return offsetX;
+	}
+
+	public HPixelColorist offsetY(float y) {
+		offsetY = y;
+		return this;
+	}
+
+	public float offsetY() {
+		return offsetY;
+	}
+
+	// HOW BIG THE IMAGE IS //
+	//
+	// With no size set, the image is used at its own size. Setting a size
+	// stretches a copy of the image; the image you passed in is not changed.
+
+	/**
+	 * Stretches the image to the size of the stage. The stage size is read
+	 * the first time a color is asked for.
+	 */
+	public HPixelColorist autoSize() {
+		autoSize = true;
+		prepared = false;
+		return this;
+	}
+
+	/** Stretches the image to the given size, and turns `autoSize()` off. */
+	public HPixelColorist size(int w, int h) {
+		autoSize = false;
+		imgWidth = Math.abs(w);
+		imgHeight = Math.abs(h);
+		prepared = false;
+		return this;
+	}
+
+	public PVector size() {
+		return new PVector(width(), height());
+	}
+
+	/** The image is only stretched once both a width and a height are set. */
+	public HPixelColorist width(int w) {
+		autoSize = false;
+		imgWidth = Math.abs(w);
+		prepared = false;
+		return this;
+	}
+
+	public int width() {
+		return autoSize ? H.app().width : imgWidth;
+	}
+
+	public HPixelColorist height(int h) {
+		autoSize = false;
+		imgHeight = Math.abs(h);
+		prepared = false;
+		return this;
+	}
+
+	public int height() {
+		return autoSize ? H.app().height : imgHeight;
+	}
+
+	// COLORS //
+
+	/**
+	 * Returns the color of the pixel at `x`, `y`.
+	 *
+	 * A position outside the image returns 0, which is fully transparent.
+	 * Negative positions are made positive first, so they read the image
+	 * mirrored instead of returning 0.
+	 */
+	public int getColor(float x, float y) {
+		prepare();
+		x = Math.abs(x);
+		y = Math.abs(y);
+		return (img == null) ? 0 : img.get(Math.round(x + -offsetX), Math.round(y + -offsetY));
+	}
+
+	/** Returns the color of the pixel at `x`, `y`; baseColor is not used. */
+	@Override
+	public int getColor(float x, float y, int baseColor) {
+		return getColor(x, y);
+	}
+
+	// APPLY //
+
+	/**
+	 * Colors the drawable from the pixel at its location. The fill keeps the
+	 * drawable's alpha; the stroke takes the pixel's color as it is. A
+	 * drawable outside the image is left untouched.
+	 */
 	@Override
 	public HDrawable applyColor(HDrawable drawable) {
 		int clr = getColor(drawable.x(), drawable.y());
@@ -203,5 +227,39 @@ public class HPixelColorist implements HColorist, HImageHolder {
 		if (strokeFlag)
 			drawable.stroke(clr);
 		return drawable;
+	}
+
+	// COPY //
+
+	@Override
+	public HPixelColorist createCopy() {
+		HPixelColorist copy = new HPixelColorist();
+		copy.source = source;
+		copy.fillFlag = fillFlag;
+		copy.strokeFlag = strokeFlag;
+		copy.offsetX = offsetX;
+		copy.offsetY = offsetY;
+		copy.imgWidth = imgWidth;
+		copy.imgHeight = imgHeight;
+		copy.autoSize = autoSize;
+		return copy;
+	}
+
+	// HELPERS //
+
+	// works out the image to read from / done once, the first time it is needed
+	private void prepare() {
+		if (prepared) return;
+
+		int w = width();
+		int h = height();
+
+		if (source != null && w != 0 && h != 0) {
+			img = source.copy();
+			img.resize(w, h);
+		} else {
+			img = source;
+		}
+		prepared = true;
 	}
 }

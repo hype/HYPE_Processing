@@ -11,6 +11,21 @@ import hype.interfaces.HRotatable;
 import hype.interfaces.HConstants;
 import processing.core.PApplet;
 
+/**
+ * A rotation that keeps turning at a steady speed.
+ *
+ *     r1.run();
+ *     d1.rotation( r1.cur() ).draw(this.g);
+ *
+ * `run()` adds the speed to the rotation it keeps inside, and needs no
+ * target. Read it with `cur()` (the z axis), `curX()`, `curY()`, `curZ()`,
+ * in degrees, or the `…Rad()` versions in radians. Start it part-way round
+ * with `cur(deg)`.
+ *
+ * The old way still works: give it a `target()` and let `H.drawStage()`
+ * run it. That way adds the speed straight onto the target's own rotation
+ * and does not move `cur()`.
+ */
 public class HRotate extends HBehavior {
 	private HRotatable target;
 	private float speedXRad;
@@ -23,7 +38,7 @@ public class HRotate extends HBehavior {
 
 	public HRotate() {}
 
-	/** @deprecated */
+	// the old way: a target and a speed for the z axis
 	public HRotate(HRotatable newTarget, float dDeg) {
 		target(newTarget);
 		speedZRad = dDeg * HConstants.D2R;
@@ -61,24 +76,24 @@ public class HRotate extends HBehavior {
 		return target;
 	}
 
-	/** @deprecated */
+	// OLD NAME / still works, same as speedZ()
 	public HRotate speed(float dDeg) {
 		speedZRad = dDeg * HConstants.D2R;
 		return this;
 	}
 
-	/** @deprecated */
+	// OLD NAME / still works, same as speedZ()
 	public float speed() {
 		return speedZRad * HConstants.R2D;
 	}
 
-	/** @deprecated */
+	// OLD NAME / still works, same as speedZRad()
 	public HRotate speedRad(float dRad) {
 		speedZRad = dRad;
 		return this;
 	}
 
-	/** @deprecated */
+	// OLD NAME / still works, same as speedZRad()
 	public float speedRad() {
 		return speedZRad;
 	}
@@ -137,6 +152,27 @@ public class HRotate extends HBehavior {
 		return speedZRad;
 	}
 
+	/** Sets the rotation `run()` counts on from, in degrees, on the z axis. Same as `curZ(deg)`. */
+	public HRotate cur(float deg) {
+		return curZ(deg);
+	}
+
+	public HRotate curX(float deg) {
+		curXRotation = deg * HConstants.D2R;
+		return this;
+	}
+
+	public HRotate curY(float deg) {
+		curYRotation = deg * HConstants.D2R;
+		return this;
+	}
+
+	public HRotate curZ(float deg) {
+		curZRotation = deg * HConstants.D2R;
+		return this;
+	}
+
+	/** The rotation for the current frame, in degrees, on the z axis. Same as `curZ()`. */
 	public float cur() {
 		return curZRotation * HConstants.R2D;
 	}
@@ -163,6 +199,8 @@ public class HRotate extends HBehavior {
 		return curZRotation;
 	}
 
+	/** Adds the speed to the rotation. Call this once a frame, then read it with `cur()`. */
+	@Override
 	public void run() {
 		curXRotation += speedXRad;
 		curYRotation += speedYRad;

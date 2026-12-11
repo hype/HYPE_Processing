@@ -1,18 +1,16 @@
 import hype.*;
+import hype.extended.colorist.HColorPool;
 
-int     stageW = 900;
-int     stageH = 900;
-int     w, h;
-color   clrBg  = #242424;
-String  pathToData = "../data/";
-
-// **************************************************
-
-HCanvas canvas1, canvas2, canvas3, canvas4;
+int   stageW = 900;
+int   stageH = 900;
+int   w, h;
+color clrBg  = #242424;
 
 // **************************************************
 
-HRect   d1, d2, d3, d4; 
+HColorPool colors = new HColorPool(#FFFFFF, #F7F7F7, #ECECEC, #333333, #0095A8, #00616F, #FF3300, #FF6600);
+HCanvas    canvas1, canvas2, canvas3;
+HRect      d1, d2, d3;
 
 // **************************************************
 
@@ -22,42 +20,46 @@ void settings() {
 }
 
 void setup() {
-	H.init(this); // initialize HYPE library
+	H.init(this);
 	background(clrBg);
 
-	w = stageW/2; // move the origin (0,0) to the center of the stage / x
-	h = stageH/2; // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;
+	h = stageH/2;
 
-	d1 = (HRect) new HRect().rounding(5).size(50).strokeWeight(3).stroke(#FF3300).fill(#0095a8).loc(0, 0).anchorAt(H.CENTER).rotate(45);
+	canvas3 = new HCanvas(P3D).autoClear(false).fade(6).background(clrBg, 0);
+	canvas2 = new HCanvas(P3D).autoClear(false).fade(4).background(clrBg, 0);
+	canvas1 = new HCanvas(P3D).autoClear(false).fade(2).background(clrBg, 0);
 
-    canvas1 = new HCanvas(w, h, P3D).autoClear(true);        // create an HCanvas object / an advanced PGraphics container
-	canvas2 = canvas1.createCopy().background(#00616f);      // set the background color of the canvas
-	canvas3 = canvas1.createCopy().autoClear(false);         // do not clear the canvas
-	canvas4 = canvas1.createCopy().autoClear(false).fade(3); // 0 = no fade / 1 = slowest / 10+ = faster / float not supported
-
+	d1 = new HRect();
+	d1.rounding(7).noStroke().anchorAt(H.CENTER).rotation(45);
 	canvas1.add(d1);
-	canvas2.add(d2 = d1.createCopy());
-	canvas3.add(d3 = d1.createCopy());
-	canvas4.add(d4 = d1.createCopy());
+
+	d2 = new HRect();
+	d2.rounding(7).noStroke().anchorAt(H.CENTER).rotation(45);
+	canvas2.add(d2);
+
+	d3 = new HRect();
+	d3.rounding(7).noStroke().anchorAt(H.CENTER).rotation(45);
+	canvas3.add(d3);
 }
 
 void draw() {
 	background(clrBg);
 
-	d1.size( 20+((int)random(5)*20) ).loc( (int)random(w), (int)random(h)); // randomly change the size and location of the d1 HRect
-	d2.size( 20+((int)random(5)*20) ).loc( (int)random(w), (int)random(h));
-	d3.size( 20+((int)random(5)*20) ).loc( (int)random(w), (int)random(h));
-	d4.size( 20+((int)random(5)*20) ).loc( (int)random(w), (int)random(h));
+	int ranX = (int)random(stageW);
+	int ranY = (int)random(stageH);
 
-	canvas1.run(); // lets paint the buffer / this happens offscreen / use canvas.graphics() to see what was painted
-	canvas2.run();
-	canvas3.run();
-	canvas4.run();
+	int scale1 = 7 + ( (int)random(5)*7 );
+	int scale2 = (scale1 + 14) + ( (int)random(10)*7 );
+	int scale3 = (scale2 + 28) + ( (int)random(5)*14 );
 
-	image(canvas1.graphics(), 0, 0); // preview what was painted to the HCanvas
-	image(canvas2.graphics(), w, 0);
-	image(canvas3.graphics(), 0, h);
-	image(canvas4.graphics(), w, h);
+	d1.fill( colors.getColor() ).size(scale1, scale1).anchorAt(H.CENTER).loc(ranX, ranY);
+	d2.fill( colors.getColor() ).size(scale2, scale2).anchorAt(H.CENTER).loc(ranX, ranY);
+	d3.fill( colors.getColor() ).size(scale3, scale3).anchorAt(H.CENTER).loc(ranX, ranY);
+
+	canvas3.draw(this.g);
+	canvas2.draw(this.g);
+	canvas1.draw(this.g);
 
 	visualizeHelper();
 }

@@ -31,9 +31,18 @@ public class HPath extends HDrawable {
 		vertexColors = new ArrayList<Integer>();
 	}
 
+	/**
+	 * Colors each vertex of this path with the given colorist. Vertex colors
+	 * only show with the P3D renderer.
+	 */
 	public HPath vertexColors(HColorist clr) {
 		vertexColor = clr;
 		return this;
+	}
+
+	/** Returns the colorist set with `vertexColors(clr)`, or null. */
+	public HColorist vertexColors() {
+		return vertexColor;
 	}
 
 	public HPath texture(Object imgArg) {
@@ -364,4 +373,81 @@ public class HPath extends HDrawable {
 			}
 		}
 	}
+
+	// ---------------------------------------------------------------
+	// Generated: the chainable setters, re-declared so they hand back
+	// HPath instead of HDrawable. A chain keeps its own type, so no cast is
+	// needed. Each one only calls the original. Do not edit by hand.
+	// ---------------------------------------------------------------
+
+	@Override public HPath loc(float newX, float newY) { super.loc(newX, newY); return this; }
+	@Override public HPath loc(float newX, float newY, float newZ) { super.loc(newX, newY, newZ); return this; }
+	@Override public HPath loc(processing.core.PVector pt) { super.loc(pt); return this; }
+	@Override public HPath x(float newX) { super.x(newX); return this; }
+	@Override public HPath y(float newY) { super.y(newY); return this; }
+	@Override public HPath z(float newZ) { super.z(newZ); return this; }
+	@Override public HPath move(float dx, float dy) { super.move(dx, dy); return this; }
+	@Override public HPath move(float dx, float dy, float dz) { super.move(dx, dy, dz); return this; }
+	@Override public HPath locAt(int where) { super.locAt(where); return this; }
+	@Override public HPath anchor(float pxX, float pxY) { super.anchor(pxX, pxY); return this; }
+	@Override public HPath anchor(processing.core.PVector pt) { super.anchor(pt); return this; }
+	@Override public HPath anchorX(float pxX) { super.anchorX(pxX); return this; }
+	@Override public HPath anchorY(float pxY) { super.anchorY(pxY); return this; }
+	@Override public HPath anchorUV(float u, float v) { super.anchorUV(u, v); return this; }
+	@Override public HPath anchorU(float u) { super.anchorU(u); return this; }
+	@Override public HPath anchorV(float v) { super.anchorV(v); return this; }
+	@Override public HPath anchorAt(int where) { super.anchorAt(where); return this; }
+	@Override public HPath size(float w, float h) { super.size(w, h); return this; }
+	@Override public HPath size(float s) { super.size(s); return this; }
+	@Override public HPath size(processing.core.PVector s) { super.size(s); return this; }
+	@Override public HPath width(float w) { super.width(w); return this; }
+	@Override public HPath height(float h) { super.height(h); return this; }
+	@Override public HPath scale(float s) { super.scale(s); return this; }
+	@Override public HPath scale(float sw, float sh) { super.scale(sw, sh); return this; }
+	@Override public HPath proportional(boolean b) { super.proportional(b); return this; }
+	@Override public HPath transformsChildren(boolean b) { super.transformsChildren(b); return this; }
+	@Override public HPath fill(int clr) { super.fill(clr); return this; }
+	@Override public HPath fill(int clr, int alpha) { super.fill(clr, alpha); return this; }
+	@Override public HPath fill(int r, int g, int b) { super.fill(r, g, b); return this; }
+	@Override public HPath fill(int r, int g, int b, int a) { super.fill(r, g, b, a); return this; }
+	@Override public HPath noFill() { super.noFill(); return this; }
+	@Override public HPath stroke(int clr) { super.stroke(clr); return this; }
+	@Override public HPath stroke(int clr, int alpha) { super.stroke(clr, alpha); return this; }
+	@Override public HPath stroke(int r, int g, int b) { super.stroke(r, g, b); return this; }
+	@Override public HPath stroke(int r, int g, int b, int a) { super.stroke(r, g, b, a); return this; }
+	@Override public HPath noStroke() { super.noStroke(); return this; }
+	@Override public HPath strokeCap(int type) { super.strokeCap(type); return this; }
+	@Override public HPath strokeJoin(int type) { super.strokeJoin(type); return this; }
+	@Override public HPath strokeWeight(float f) { super.strokeWeight(f); return this; }
+	@Override public HPath stylesChildren(boolean b) { super.stylesChildren(b); return this; }
+	@Override public HPath rotation(float deg) { super.rotation(deg); return this; }
+	@Override public HPath rotationRad(float rad) { super.rotationRad(rad); return this; }
+	@Override public HPath rotate(float deg) { super.rotate(deg); return this; }
+	@Override public HPath rotateRad(float rad) { super.rotateRad(rad); return this; }
+	@Override public HPath rotationX(float deg) { super.rotationX(deg); return this; }
+	@Override public HPath rotationXRad(float rad) { super.rotationXRad(rad); return this; }
+	@Override public HPath rotateX(float deg) { super.rotateX(deg); return this; }
+	@Override public HPath rotateXRad(float rad) { super.rotateXRad(rad); return this; }
+	@Override public HPath rotationY(float deg) { super.rotationY(deg); return this; }
+	@Override public HPath rotationYRad(float rad) { super.rotationYRad(rad); return this; }
+	@Override public HPath rotateY(float deg) { super.rotateY(deg); return this; }
+	@Override public HPath rotateYRad(float rad) { super.rotateYRad(rad); return this; }
+	@Override public HPath rotationZ(float deg) { super.rotationZ(deg); return this; }
+	@Override public HPath rotationZRad(float rad) { super.rotationZRad(rad); return this; }
+	@Override public HPath rotateZ(float deg) { super.rotateZ(deg); return this; }
+	@Override public HPath rotateZRad(float rad) { super.rotateZRad(rad); return this; }
+	@Override public HPath rotatesChildren(boolean b) { super.rotatesChildren(b); return this; }
+	@Override public HPath rotationOnAxis(float deg, float x, float y, float z) { super.rotationOnAxis(deg, x, y, z); return this; }
+	@Override public HPath rotationOnAxisRad(float rad, float x, float y, float z) { super.rotationOnAxisRad(rad, x, y, z); return this; }
+	@Override public HPath alpha(int a) { super.alpha(a); return this; }
+	@Override public HPath alphaPc(float f) { super.alphaPc(f); return this; }
+	@Override public HPath visibility(boolean v) { super.visibility(v); return this; }
+	@Override public HPath show() { super.show(); return this; }
+	@Override public HPath hide() { super.hide(); return this; }
+	@Override public HPath alphaShift(int da) { super.alphaShift(da); return this; }
+	@Override public HPath alphaShiftPc(float f) { super.alphaShiftPc(f); return this; }
+	@Override public HPath extras(HBundle b) { super.extras(b); return this; }
+	@Override public HPath obj(String key, Object value) { super.obj(key, value); return this; }
+	@Override public HPath num(String key, float value) { super.num(key, value); return this; }
+	@Override public HPath bool(String key, boolean value) { super.bool(key, value); return this; }
 }

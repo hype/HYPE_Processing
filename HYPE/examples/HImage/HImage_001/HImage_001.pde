@@ -45,7 +45,7 @@ void visualizeHelper() {
 
 	strokeWeight(2);
 	stroke(#FF3300);
-	fill(#333333); 
+	fill(#333333);
 	ellipse(d1.x(), d1.y(), 6, 6);
 
 	// visualize the center of the stage

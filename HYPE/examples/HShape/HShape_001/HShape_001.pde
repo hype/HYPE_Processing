@@ -23,12 +23,12 @@ void settings() {
 }
 
 void setup() {
-	H.init(this); // initialize HYPE library
+	H.init(this);          // initialize HYPE library
 	background(clrBg);
 
-	w = stageW/2; // move the origin (0,0) to the center of the stage / x
-	h = stageH/2; // move the origin (0,0) to the center of the stage / y
-	m = stageW/4; // margin
+	w = stageW/2;          // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;          // move the origin (0,0) to the center of the stage / y
+	m = stageW/4;          // margin
 
 	d1 = new HShape(pathToData + "bot1.svg");
 	d1.enableStyle(true);
@@ -57,7 +57,7 @@ void draw() {
 	if (d1Toggle) d1.enableStyle(true);
 	else          d1.enableStyle(false).strokeWeight(3).stroke(#FF3300).fill(#111111);
 
-	d1.draw(this.g); // object.draw(where to draw) / this.g = processing stage
+	d1.draw(this.g);       // object.draw(where to draw) / this.g = processing stage
 	d2.draw(this.g);
 	d3.draw(this.g);
 	d4.draw(this.g);

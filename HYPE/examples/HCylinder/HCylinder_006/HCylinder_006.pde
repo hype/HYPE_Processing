@@ -8,7 +8,7 @@ String pathToData = "../data/";
 
 // **************************************************
 
-HCylinder d1;             // declare an HCylinder object/drawable
+HCylinder d1;                                          // declare an HCylinder object/drawable
 
 // **************************************************
 
@@ -18,19 +18,19 @@ void settings() {
 }
 
 void setup() {
-	H.init(this);         // initialize HYPE library
+	H.init(this);                                      // initialize HYPE library
 	background(clrBg);
 
-	w = stageW/2;         // move the origin (0,0) to the center of the stage / x
-	h = stageH/2;         // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;                                      // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;                                      // move the origin (0,0) to the center of the stage / y
 
-	d1 = new HCylinder(); // create an HCylinder object
-	d1.size(250); 	      // set the size of the object
-	d1.stroke(#000000);   // set the stroke color
-	d1.fill(#FFFFFF);     // set the fill color
-	d1.loc(w, h);         // set the location (x,y) of the object
-	d1.drawTop(false);    // set the top of the cylinder to hidden / default is true
-	d1.drawBottom(false); // set the bottom of the cylinder to hidden / default is true
+	d1 = new HCylinder();                              // create an HCylinder object
+	d1.size(250);                                      // set the size of the object
+	d1.stroke(#000000);                                // set the stroke color
+	d1.fill(#FFFFFF);                                  // set the fill color
+	d1.loc(w, h);                                      // set the location (x,y) of the object
+	d1.drawTop(false);                                 // set the top of the cylinder to hidden / default is true
+	d1.drawBottom(false);                              // set the bottom of the cylinder to hidden / default is true
 
 	 // set the texture around the cylindrical surface of the cylinder
 	 // texture doesnt get applied to the top and bottom of the cylinder
@@ -44,7 +44,7 @@ void draw() {
 
 	d1.rotationY( map(mouseX, 0, stageW, -180, 180) ); // rotate the object on the Y axis
 	d1.rotationX( map(mouseY, 0, stageH, -180, 180) ); // rotate the object on the X axis
-	d1.draw(this.g); // object.draw(where to draw) / this.g = processing stage
+	d1.draw(this.g);                                   // object.draw(where to draw) / this.g = processing stage
 
 	visualizeHelper();
 }

@@ -19,7 +19,7 @@ int     spriteSize   = 225;
 // COLOR
 
 HImage      i1;
-HOscillator clr;
+HOscillator oscX;
 HRect       clrMarker;
 
 // **************************************************
@@ -36,21 +36,21 @@ void setup() {
 	w = stageW/2;
 	h = stageH/2;
 
-	i1 = (HImage) new HImage(pathToData + "color.png").loc(0, 0);
-	clr = new HOscillator().range(0, i1.width()-1).speed(1).freq(2).waveform(H.SAW);
-	clrMarker = (HRect) new HRect(2, 40).strokeWeight(0).noStroke().fill(#CCCCCC).anchorAt(H.CENTER).loc(0, 10);
+	i1 = new HImage(pathToData + "color.png").loc(0, 0);
+	oscX = new HOscillator().range(0, i1.width()-1).speed(1).freq(2).waveform(H.SAW);
+	clrMarker = new HRect(2, 40).noStroke().fill(#CCCCCC).anchorAt(H.CENTER).loc(0, 10);
 
-	d1 = (HSprite) new HSprite().texture(pathToData + "tex1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h-275);
-	d2 = (HSprite) new HSprite().texture(pathToData + "tex2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w, h-275);
-	d3 = (HSprite) new HSprite().texture(pathToData + "tex3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h-275);
+	d1 = new HSprite().texture(pathToData + "tex1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h-275);
+	d2 = new HSprite().texture(pathToData + "tex2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w, h-275);
+	d3 = new HSprite().texture(pathToData + "tex3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h-275);
 
-	d4 = (HSprite) new HSprite().texture(pathToData + "tex1.png").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h);
-	d5 = (HSprite) new HSprite().texture(pathToData + "tex2.png").size(spriteSize).anchorAt(H.CENTER).loc(w, h);
-	d6 = (HSprite) new HSprite().texture(pathToData + "tex3.png").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h);
+	d4 = new HSprite().texture(pathToData + "tex1.png").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h);
+	d5 = new HSprite().texture(pathToData + "tex2.png").size(spriteSize).anchorAt(H.CENTER).loc(w, h);
+	d6 = new HSprite().texture(pathToData + "tex3.png").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h);
 
-	d7 = (HSprite) new HSprite().texture(pathToData + "img1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h+275);
-	d8 = (HSprite) new HSprite().texture(pathToData + "img2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w, h+275);
-	d9 = (HSprite) new HSprite().texture(pathToData + "img3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h+275);
+	d7 = new HSprite().texture(pathToData + "img1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-275, h+275);
+	d8 = new HSprite().texture(pathToData + "img2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w, h+275);
+	d9 = new HSprite().texture(pathToData + "img3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+275, h+275);
 }
 
 void draw() {
@@ -58,10 +58,10 @@ void draw() {
 	noTint();
 
 	i1.draw(this.g);
-	clr.run();
-	clrMarker.x(clr.cur()).draw(this.g);
+	oscX.run();
+	clrMarker.x(oscX.cur()).draw(this.g);
 
-	color _c = i1.getColor( clr.cur(), 1 );
+	color _c = i1.getColor( oscX.cur(), 1 );
 
 	d1.fill(_c).draw(this.g);
 	d2.fill(_c).draw(this.g);
@@ -86,7 +86,7 @@ void visualizeHelper() {
 
 	strokeWeight(2);
 	stroke(#0095a8);
-	fill(#333333); 
+	fill(#333333);
 	ellipse(d1.x(), d1.y(), 6, 6);
 	ellipse(d2.x(), d2.y(), 6, 6);
 	ellipse(d3.x(), d3.y(), 6, 6);

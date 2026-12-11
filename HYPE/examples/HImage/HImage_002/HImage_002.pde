@@ -24,9 +24,9 @@ void setup() {
 	w = stageW/2;
 	h = stageH/2;
 
-	d1 = (HImage) new HImage(pathToData + "img1.jpg").anchorAt(H.CENTER).loc(w,h);
-	d2 = (HImage) new HImage(pathToData + "img2.jpg").anchorAt(H.BOTTOM | H.LEFT).alpha(225).rotation(6).loc(w-350,h-150);
-	d3 = (HImage) new HImage(pathToData + "img3.jpg").scale(0.7f).rotation(6).loc(d2.x(),d2.y()+25);
+	d1 = new HImage(pathToData + "img1.jpg").anchorAt(H.CENTER).loc(w,h);
+	d2 = new HImage(pathToData + "img2.jpg").anchorAt(H.BOTTOM | H.LEFT).alpha(225).rotation(6).loc(w-350,h-150);
+	d3 = new HImage(pathToData + "img3.jpg").scale(0.7).rotation(6).loc(d2.x(),d2.y()+25);
 }
 
 void draw() {

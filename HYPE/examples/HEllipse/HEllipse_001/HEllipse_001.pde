@@ -23,7 +23,7 @@ void setup() {
 	w = stageW/2;          // move the origin (0,0) to the center of the stage / x
 	h = stageH/2;          // move the origin (0,0) to the center of the stage / y
 
-	d1 = new HEllipse(60); // create an HRext object with size 100
+	d1 = new HEllipse(60); // create an HEllipse object with a radius of 60
 	d1.anchorAt(H.CENTER); // set the anchor point to the center of the object
 	d1.noStroke();         // remove the stroke
 	d1.fill(#FF3300);      // set the fill color
@@ -46,7 +46,7 @@ void visualizeHelper() {
 
 	strokeWeight(2);
 	stroke(#0095a8);
-	fill(#333333); 
+	fill(#333333);
 	ellipse(d1.x(), d1.y(), 6, 6);
 
 	// visualize the center of the stage

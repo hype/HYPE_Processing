@@ -100,7 +100,7 @@ public abstract class HDrawable3D extends HDrawable {
 	}
 
 	public HDrawable3D anchorZ(float f) {
-		return anchorZ(z2w(f));
+		return anchorW(z2w(f));
 	}
 
 	public float anchorZ() {

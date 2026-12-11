@@ -50,7 +50,6 @@ void setup() {
 		d[i] = new HPath();
 		d[i].star( ranEdges, ranDepth );
 		d[i].size(sSize);
-		d[i].strokeWeight(0);
 		d[i].noStroke();
 		d[i].fill( colors.getColor() );
 		d[i].anchor( (sSize/2), (sSize/2) );

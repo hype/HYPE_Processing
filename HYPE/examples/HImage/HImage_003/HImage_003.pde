@@ -27,9 +27,9 @@ void setup() {
 
 	i1 = loadImage(pathToData + "img1.jpg");
 
-	d1 = (HImage) new HImage(i1).anchorAt(H.CENTER).fill(#FF3300).loc(w,h);
-	d2 = (HImage) new HImage(i1).anchorAt(H.CENTER).fill(#FF9900).scale(0.5f).loc(w+(d1.width()/2),h);
-	d3 = (HImage) new HImage(i1).anchorAt(H.CENTER).fill(#00CC00).scale(0.5f).loc(w-(d1.width()/2),h);
+	d1 = new HImage(i1).anchorAt(H.CENTER).fill(#FF3300).loc(w,h);
+	d2 = new HImage(i1).anchorAt(H.CENTER).fill(#FF9900).scale(0.5).loc(w+(d1.width()/2),h);
+	d3 = new HImage(i1).anchorAt(H.CENTER).fill(#00CC00).scale(0.5).loc(w-(d1.width()/2),h);
 }
 
 void draw() {

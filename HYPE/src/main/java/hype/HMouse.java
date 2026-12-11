@@ -7,6 +7,7 @@ public class HMouse implements HLocatable {
 	private PApplet app;
 	private int button;
 	private boolean started, moved;
+	private int lastFrame = -1;
 
 	public HMouse(PApplet app) {
 		this.app = app;
@@ -29,6 +30,17 @@ public class HMouse implements HLocatable {
 
 		if(!moved) moved = (app.pmouseX != 0) || (app.pmouseY != 0);
 		else if(!started) started = true;
+	}
+
+	/**
+	 * Keeps the mouse up to date for sketches that draw for themselves and
+	 * never call `H.drawStage()`. Behaviors that read the mouse call this
+	 * from `run()`. It does its work once a frame, however often it is called.
+	 */
+	public void update() {
+		if(app.frameCount == lastFrame) return;
+		lastFrame = app.frameCount;
+		handleEvents();
 	}
 
 	@Override

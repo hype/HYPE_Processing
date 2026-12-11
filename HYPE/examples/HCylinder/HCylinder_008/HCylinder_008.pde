@@ -29,21 +29,21 @@ void setup() {
 	h = stageH/2; // move the origin (0,0) to the center of the stage / y
 	m = stageW/4; // margin = 1/4 of the stage stageW
 
-	r1 = new HRotate().speed(1.0);
-	r2 = new HRotate().speed(1.0);
-	r3 = new HRotate().speed(1.0);
-	r4 = new HRotate().speed(1.0);
-	r5 = new HRotate().speed(1.0);
-	r6 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
+	r2 = new HRotate().speedZ(1.0);
+	r3 = new HRotate().speedZ(1.0);
+	r4 = new HRotate().speedZ(1.0);
+	r5 = new HRotate().speedZ(1.0);
+	r6 = new HRotate().speedZ(1.0);
 
-	d1_1 = (HCylinder) new HCylinder().depth(dSize).width(dSize).height(dSize*1.75).noStroke().fill(#FFFFFF).loc(w-m, h-m);
+	d1_1 = new HCylinder().depth(dSize).width(dSize).height(dSize*1.75).noStroke().fill(#FFFFFF).loc(w-m, h-m);
 	d1_1.texture(pathToData + "tex1.png");
 
-	d1_2 = (HCylinder) d1_1.createCopy().texture(pathToData + "tex2.png").loc(w,   h-m);
-	d1_3 = (HCylinder) d1_1.createCopy().texture(pathToData + "tex3.png").loc(w+m, h-m);
-	d1_4 = (HCylinder) d1_1.createCopy().texture(pathToData + "tex4.png").loc(w-m, h+m);
-	d1_5 = (HCylinder) d1_1.createCopy().texture(pathToData + "tex5.png").loc(w,   h+m);
-	d1_6 = (HCylinder) d1_1.createCopy().texture(pathToData + "tex6.png").loc(w+m, h+m);
+	d1_2 = d1_1.createCopy().texture(pathToData + "tex2.png").loc(w,   h-m);
+	d1_3 = d1_1.createCopy().texture(pathToData + "tex3.png").loc(w+m, h-m);
+	d1_4 = d1_1.createCopy().texture(pathToData + "tex4.png").loc(w-m, h+m);
+	d1_5 = d1_1.createCopy().texture(pathToData + "tex5.png").loc(w,   h+m);
+	d1_6 = d1_1.createCopy().texture(pathToData + "tex6.png").loc(w+m, h+m);
 }
 
 void draw() {

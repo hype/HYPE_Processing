@@ -31,28 +31,26 @@ void setup() {
 	h = stageH/2;
 	m = stageW/4;
 
-	r1 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
 
 	d1 = new HEllipse(d1Radius);
 	d1.noStroke().fill(#ECECEC).anchor(d1Radius, 325).loc(w, h);
 
-	for (int i=0; i<numAssets; ++i) {
+	for (int i = 0; i < numAssets; ++i) {
 		pos[i] = new PVector(
-			random(0, stageW), // x
-			random(0, stageH), // y
-			0                  // z
+			random(0, stageW),                       // x
+			random(0, stageH),                       // y
+			0                                        // z
 		);
 	}
 }
 
 void draw() {
 	background(clrBg);
-	visualizeHelper();
-
 	r1.run();
 	d1.rotation( r1.cur() ).draw(this.g);
 
-	for (int i=0; i<numAssets; ++i) {
+	for (int i = 0; i < numAssets; ++i) {
 		push();
 			translate(pos[i].x, pos[i].y, pos[i].z);
 			strokeWeight(0);
@@ -67,27 +65,29 @@ void draw() {
 			}
 		pop();
 	}
+
+	visualizeHelper();
 }
 
 // **************************************************
 
 void visualizeHelper() {
-	
+
 	// visualize the x,y anchor point of the object
 
 	strokeWeight(2);
 	stroke(#0095a8);
 	fill(#333333);
 
-	ellipse( d1.x(), d1.y(), 6, 6);
+	ellipse(d1.x(), d1.y(), 6, 6);
 
 	// visualize the center of the stage
 
 	strokeWeight(1);
 	stroke(#666666);
 	noFill();
-	line(0, stageH/2, stageW, stageH/2);
-	line(stageW/2, 0, stageW/2, stageH);
+	line(0, h, stageW, h);
+	line(w, 0, w, stageH);
 
 	// keep track of the FPS in the title bar
 
@@ -95,5 +95,3 @@ void visualizeHelper() {
 		"FPS: " + (int)frameRate
 	);
 }
-
-

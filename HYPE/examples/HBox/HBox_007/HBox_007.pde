@@ -1,22 +1,21 @@
 import hype.*;
+import hype.extended.behavior.HOscillator;
 
-int    stageW = 900;
-int    stageH = 900;
-int    w, h;
-color  clrBg  = #242424;
-String pathToData = "../data/";
-
-// **************************************************
-
-HBox d1;                // declare an HBox object/drawable
+int   stageW = 900;
+int   stageH = 900;
+int   w, h;
+color clrBg  = #242424;
 
 // **************************************************
 
-HCanvas   canvas;
-int       canvasW = 500;
-int       canvasH = 500;
-
-HRect r1;               // declare an HRect object
+int         canvasW = 500;
+int         canvasH = 500;
+HCanvas     canvas;
+HRect       d1;
+HBox        d2;
+HOscillator oscRX = new HOscillator().range(-360, 360).speed(0.1).freq(1);
+HOscillator oscRY = new HOscillator().range(-360, 360).speed(0.2).freq(1);
+HOscillator oscRZ = new HOscillator().range(-360, 360).speed(0.3).freq(1);
 
 // **************************************************
 
@@ -26,49 +25,58 @@ void settings() {
 }
 
 void setup() {
-	H.init(this);       // initialize HYPE library
+	H.init(this);
 	background(clrBg);
 
-	w = stageW/2;       // move the origin (0,0) to the center of the stage / x
-	h = stageH/2;       // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;
+	h = stageH/2;
 
-	d1 = new HBox();    // create an HBox object
-	d1.size(250); 	    // set the size of the object
-	d1.stroke(#000000); // set the stroke color
-	d1.fill(#FFFFFF);   // set the fill color
-	d1.loc(w, h);       // set the location (x,y) of the object
+	// an offscreen canvas that never clears / it fades what was painted before a little every frame
 
-	r1 = (HRect) new HRect().size(50).noStroke().fill(#FF3300).loc(0, 0).anchorAt(H.CENTER).rotate(45);
+	canvas = new HCanvas(canvasW, canvasH, P3D).autoClear(false).fade(5);
 
-    canvas = new HCanvas(canvasW, canvasH, P3D).autoClear(false).fade(5);
+	d1 = new HRect(50);
+	d1.noStroke().fill(#FF3300).anchorAt(H.CENTER).rotation(45);
+	canvas.add(d1);
+
+	// the canvas buffer is the texture / every frame painted to the canvas shows up on the box
+
+	d2 = new HBox();
+	d2.texture( canvas.graphics() );
+	d2.strokeWeight(2).stroke(#FF3300, 100).fill(#FFFFFF, 225).size(500).loc(w, h, -500);
 }
 
 void draw() {
 	background(clrBg);
 
-	r1.size( 20+((int)random(5)*20) ).loc( (int)random(canvasW), (int)random(canvasH));
-
-	canvas.graphics().beginDraw(); // lets start to paint to the HCanvas
-	r1.draw(canvas.graphics());    // lets draw the object to the HCanvas
-	canvas.graphics().endDraw();   // lets stop painting to the HCanvas
-
-	canvas.run(); // lets paint the HCanvas / this happens offscreen / use canvas.graphics() to see what was painted
-
-	image(canvas.graphics(), 0, 0, 200, 200); // preview what was painted to the HCanvas
-
-	// Be wary when using these hints, they are there to help with z depth clipping issues.
-	// They can have performance issues when there's a lot of overlapping objects on screen.
-	// the clipping issues occur because we are painting with transparent PNGs
+	// be wary when using these hints / they are there to help with z depth clipping issues
+	// they can have performance issues when there's a lot of overlapping objects on screen
+	// the clipping issues occur because the canvas is transparent
 
 	hint(DISABLE_DEPTH_TEST);
 	hint(ENABLE_DEPTH_SORT);
 
-	lights();
+	// a new size and spot for the rect every frame / then paint the canvas offscreen
 
-	d1.texture( canvas.graphics() );
-	d1.rotationY( map(mouseX, 0, stageW, -180, 180) ); // rotate the object on the Y axis
-	d1.rotationX( map(mouseY, 0, stageH, -180, 180) ); // rotate the object on the X axis
-	d1.draw(this.g); // object.draw(where to draw) / this.g = processing stage
+	d1.size( 20+((int)random(5)*20) ).loc( (int)random(canvasW), (int)random(canvasH) );
+	canvas.run();
+
+	oscRX.run();
+	oscRY.run();
+	oscRZ.run();
+
+	d2.rotationX( oscRX.cur() ).rotationY( oscRY.cur() ).rotationZ( oscRZ.cur() ).draw(this.g);
+
+	// the box is done / turn depth sorting off so the flat shapes below are painted in the order they are drawn
+
+	hint(DISABLE_DEPTH_SORT);
+
+	// preview what was painted to the canvas
+
+	noStroke();
+	fill(#111111);
+	rect(0, 0, 200, 200);
+	image(canvas.graphics(), 0, 0, 200, 200);
 
 	visualizeHelper();
 }

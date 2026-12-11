@@ -29,18 +29,38 @@ import static processing.core.PApplet.abs;
 import static processing.core.PApplet.map;
 
 
+/**
+ * A fountain of objects: each flies out from one spot in its own
+ * direction, and when its life runs out it starts again from the spot.
+ *
+ *     particles.run();
+ *     for (int i = 0; i < numAssets; ++i) d[i].draw(this.g);
+ *
+ * Hand it the objects with `addParticle(d)`; `run()` moves every one of
+ * them. `location()` is the spot they start from: the center of the stage
+ * unless set. With `fade(true)` an object's alpha follows the life it has
+ * left; that does not show on an HSprite.
+ *
+ * The old way still works: `H.drawStage()` runs it once it has a particle.
+ */
 public class HParticles extends HBehavior {
 	private ArrayList<HParticle> particles;
 	private HLinkedHashSet<HDrawable> targets;
 	public float x, y, z, speed, decay;
 	public int minimumLife, maximumLife;
 	public boolean fade;
+	private boolean centerWaiting;
 
 	public HParticles() {
 		particles = new ArrayList<HParticle>();
 		targets = new HLinkedHashSet<HDrawable>();
-		x = H.app().width/2;
-		y = H.app().height/2;
+		// the center of the stage / when created before H.init(this), it is read on first use
+		if(H.app() != null) {
+			x = H.app().width/2;
+			y = H.app().height/2;
+		} else {
+			centerWaiting = true;
+		}
 		z = 0;
 		minimumLife = 10;
 		maximumLife = 100;
@@ -50,6 +70,7 @@ public class HParticles extends HBehavior {
 	}
 
 	public HParticles location(float px, float py) {
+		centerWaiting = false;
 		x = px;
 		y = py;
 		z = 0;
@@ -57,6 +78,7 @@ public class HParticles extends HBehavior {
 	}
 
 	public HParticles location(float px, float py, float pz) {
+		centerWaiting = false;
 		x = px;
 		y = py;
 		z = pz;
@@ -64,6 +86,7 @@ public class HParticles extends HBehavior {
 	}
 
 	public HParticles location(PVector loc) {
+		centerWaiting = false;
 		x = loc.x;
 		y = loc.y;
 		z = loc.z;
@@ -71,6 +94,7 @@ public class HParticles extends HBehavior {
 	}
 
 	public PVector location() {
+		findCenter();
 		return new PVector(x, y, z);
 	}
 
@@ -125,7 +149,17 @@ public class HParticles extends HBehavior {
 		return decay;
 	}
 
+	private void findCenter() {
+		if(centerWaiting && H.app() != null) {
+			centerWaiting = false;
+			x = H.app().width/2;
+			y = H.app().height/2;
+		}
+	}
+
+	/** Adds an object to the fountain and moves it to the starting spot. Needs `H.init(this)` first. */
 	public HParticles addParticle(HDrawable d) {
+		findCenter();
 		HParticle p = new HParticle(this.x, this.y, this.z, minimumLife, maximumLife);
 		particles.add(p);
 		addTarget(d);
@@ -139,8 +173,28 @@ public class HParticles extends HBehavior {
 		return this;
 	}
 
+	/** Takes an object out of the fountain. It stays where it is. */
+	public HParticles removeParticle(HDrawable d) {
+		int i = 0;
+		for (HDrawable t : targets) {
+			if (t == d) {
+				particles.remove(i);
+				targets.remove(d);
+				if (targets.size() <= 0) unregister();
+				break;
+			}
+			++i;
+		}
+		return this;
+	}
+
+	public int numParticles() {
+		return particles.size();
+	}
+
+	/** Moves every particle by one frame. Call this once a frame, then draw the objects. */
 	@Override
-	public void runBehavior(PApplet app) {
+	public void run() {
 		int i=0;
 		for (HParticle p : particles) {
 			p.update(x, y, z, minimumLife, maximumLife);
@@ -151,6 +205,11 @@ public class HParticles extends HBehavior {
 			d.loc(p.position());
 			++i;
 		}
+	}
+
+	@Override
+	public void runBehavior(PApplet app) {
+		run();
 	}
 
 	@Override
@@ -185,8 +244,8 @@ public class HParticles extends HBehavior {
 			px = x;
 			py = y;
 			pz = z;
-			startLife = startLife;
-			endLife = endLife;
+			this.startLife = startLife;
+			this.endLife = endLife;
 
 			if (startLife>=endLife) {
 				endLife = startLife+1;

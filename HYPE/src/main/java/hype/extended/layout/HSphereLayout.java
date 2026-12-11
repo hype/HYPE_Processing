@@ -1,246 +1,676 @@
-/*
-	TODO:
-	- expand start/end angles to work with all layouts, not just Garth's proportional sin(phi)
-	- clean up rotation method. It works, but looks messy
-	Possible additions:
-	- R Bauer method?
-	- icosahedron split method (i.e. geodesic sphere)?
-*/
-
 package hype.extended.layout;
 
+import hype.HDrawable;
+import hype.HWarnings;
 import hype.interfaces.HLayout;
 
-import hype.H;
-import hype.HDrawable;
-import hype.HDrawable3D;
-import hype.HWarnings;
-
-import processing.core.PVector;
 import processing.core.PConstants;
+import processing.core.PVector;
 
 import java.util.ArrayList;
 
-import static processing.core.PApplet.*;
+import static processing.core.PApplet.cos;
+import static processing.core.PApplet.degrees;
+import static processing.core.PApplet.map;
+import static processing.core.PApplet.radians;
+import static processing.core.PApplet.sin;
+import static processing.core.PApplet.sqrt;
 
 public class HSphereLayout implements HLayout {
+	private int currentIndex;
 
+	// the center and radius in use / both can grow when the sphere is full, see extendLayout()
 	private PVector loc;
 	private float radius;
+
+	// the center and radius as they were set / resetIndex() goes back to these
+	private PVector startLoc;
+	private float startRadius;
+
 	private float radiusMod;
-	private int currentIndex = 0;
-	private boolean rotateTarget = false;
-	private boolean warned = false;
+	private boolean radiusModSet;
+	private boolean rotateTarget;
+	private boolean warned;
 
-	private int whichLayout = 0;//0 - grid, 1 - spiral, 2 - proportional to sin(phi)
-	private int extensionMethod = 0;
+	private int whichLayout;     // 0 = UV grid, 1 = spiral, 2 = proportional to sin(phi)
+	private int extensionMethod; // see setExtension()
 
-	/*
-		UV Sphere vars
-	*/
+	// UV sphere
 	private int numCols;
 	private int numRows;
-	private boolean avoidPoles = false;
-	private boolean oddRowOffset = false;
+	private boolean avoidPoles;
+	private boolean oddRowOffset;
 
-	/*
-		Fibonacci spiral vars
-	*/
+	// fibonacci spiral
 	private float phiMod;
-	private int n;
-	private float increment;
-	private float off;
+	private int spiralPoints;
+	private float spiralIncrement;
+	private float spiralOffset;
 
-
-	/*
-		Proportional sin(phi) method vars
-	*/
+	// proportional sin(phi)
 	private int detail;
 	private ArrayList<PVector> positions;
-	private float phi_start;
-	private float phi_end;
-	private float theta_start;
-	private float theta_end;
+	private float phiStart;
+	private float phiEnd;
+	private float thetaStart;
+	private float thetaEnd;
 
-	
+	// the point handed out last, and its rotation once somebody asks for it
+	private PVector lastPoint;
+	private float[] lastRotations;
+
+	// CONSTRUCTORS //
 
 	public HSphereLayout() {
 		loc = new PVector(0, 0, 0);
+		startLoc = new PVector(0, 0, 0);
 		radius = 100.0f;
+		startRadius = 100.0f;
 		radiusMod = 100.0f;
 
-		//UV defaults
+		// UV defaults
 		numCols = 10;
 		numRows = 10;
 
-		//fibonacci defaults
-		n = 100;
-		off = 2.0f / n;
+		// fibonacci defaults
+		spiralPoints = 100;
+		spiralOffset = 2.0f / spiralPoints;
 		phiMod = 6.0f;
-		increment = PConstants.PI * (3.0f - (float) Math.sqrt(5.0f));
+		spiralIncrement = PConstants.PI * (3.0f - (float) Math.sqrt(5.0f));
 
-		//proportional sin(phi) defaults
+		// proportional sin(phi) defaults
 		detail = 6;
 		positions = new ArrayList<PVector>();
-		phi_start = 0.0f;
-		phi_end = PConstants.PI;
-		theta_start = 0.0f;
-		theta_end = PConstants.TWO_PI;
+		phiStart = 0.0f;
+		phiEnd = PConstants.PI;
+		thetaStart = 0.0f;
+		thetaEnd = PConstants.TWO_PI;
 	}
 
 	public HSphereLayout(float x, float y, float z) {
 		this();
-		loc = new PVector(x, y, z);
+		startLoc(x, y, z);
 	}
 
+	// INDEX //
+	//
+	// The index counts points on the sphere as it is now. When the sphere
+	// fills and extends, the index starts again from 0.
 
-	/*
-		Deal with internal index
-	*/
+	@Override
 	public HSphereLayout currentIndex(int i) {
 		currentIndex = i;
 		return this;
 	}
 
+	@Override
 	public int currentIndex() {
 		return currentIndex;
 	}
 
+	/**
+	 * Starts the layout again from its first point. If the sphere filled up
+	 * and moved or grew, it goes back to the center and radius that were set.
+	 */
+	@Override
 	public HSphereLayout resetIndex() {
 		currentIndex = 0;
+		loc.set(startLoc);
+		radius = startRadius;
 		return this;
 	}
 
+	// START LOCATION, THE CENTER OF THE SPHERE //
 
-	/*
-		Sphere center point location
-	*/
-	public HSphereLayout x(float x) {
+	@Override
+	public HSphereLayout startX(float x) {
 		loc.x = x;
-		return this;
-	}
-	public HSphereLayout y(float y) {
-		loc.y = y;
-		return this;
-	}
-	public HSphereLayout z(float z) {
-		loc.z = z;
-		return this;
-	}
-	public HSphereLayout loc(float x, float y, float z) {
-		loc.x = x;
-		loc.y = y;
-		loc.z = z;
+		startLoc.x = x;
 		return this;
 	}
 
-	public float x() {
+	/** Returns the center in use; this moves when a full sphere extends along x. */
+	@Override
+	public float startX() {
 		return loc.x;
 	}
-	public float y() {
-		return loc.y;
-	}
-	public float z() {
-		return loc.z;
-	}
-	public PVector loc() {
-		return loc;
-	}
 
-
-	/*
-		Sphere radius
-	*/
-	public HSphereLayout radius(float r) {
-		radius = r;
-		radiusMod = r;
+	@Override
+	public HSphereLayout startY(float y) {
+		loc.y = y;
+		startLoc.y = y;
 		return this;
 	}
 
+	@Override
+	public float startY() {
+		return loc.y;
+	}
+
+	@Override
+	public HSphereLayout startZ(float z) {
+		loc.z = z;
+		startLoc.z = z;
+		return this;
+	}
+
+	@Override
+	public float startZ() {
+		return loc.z;
+	}
+
+	@Override
+	public HSphereLayout startLoc(float x, float y) {
+		return startLoc(x, y, 0);
+	}
+
+	@Override
+	public HSphereLayout startLoc(float x, float y, float z) {
+		loc.set(x, y, z);
+		startLoc.set(x, y, z);
+		return this;
+	}
+
+	@Override
+	public PVector startLoc() {
+		return loc.copy();
+	}
+
+	// OLD NAME / still works, same as startX(x)
+	public HSphereLayout x(float x) {
+		return startX(x);
+	}
+
+	// OLD NAME / still works, same as startX()
+	public float x() {
+		return startX();
+	}
+
+	// OLD NAME / still works, same as startY(y)
+	public HSphereLayout y(float y) {
+		return startY(y);
+	}
+
+	// OLD NAME / still works, same as startY()
+	public float y() {
+		return startY();
+	}
+
+	// OLD NAME / still works, same as startZ(z)
+	public HSphereLayout z(float z) {
+		return startZ(z);
+	}
+
+	// OLD NAME / still works, same as startZ()
+	public float z() {
+		return startZ();
+	}
+
+	// OLD NAME / still works, same as startLoc(x, y, z)
+	public HSphereLayout loc(float x, float y, float z) {
+		return startLoc(x, y, z);
+	}
+
+	// OLD NAME / still works, same as startLoc()
+	public PVector loc() {
+		return startLoc();
+	}
+
+	// SPHERE SETTINGS //
+
+	public HSphereLayout radius(float r) {
+		radius = r;
+		startRadius = r;
+		if (!radiusModSet) radiusMod = r;
+		return this;
+	}
+
+	/** Returns the radius in use; this grows when a full sphere extends its radius. */
 	public float radius() {
 		return radius;
 	}
 
-
-	/*
-		Rotate target to align with center
-	*/
-	public HSphereLayout rotate(boolean b) {
+	/**
+	 * When true, `applyTo()` also rotates each drawable to face away from the
+	 * center. Sketches that place their own objects read `getRotationX()`,
+	 * `getRotationAxisAngle()` and `getRotationAxis()` instead.
+	 */
+	public HSphereLayout rotateTarget(boolean b) {
 		rotateTarget = b;
 		return this;
 	}
 
-	boolean rotate() {
+	public boolean rotateTarget() {
 		return rotateTarget;
 	}
 
+	// OLD NAME / still works, same as rotateTarget(b)
+	public HSphereLayout rotate(boolean b) {
+		return rotateTarget(b);
+	}
 
-	/*
-		Set the layout method
-	*/
+	// OLD NAME / still works, same as rotateTarget()
+	public boolean rotate() {
+		return rotateTarget();
+	}
+
+	// WHICH WAY THE POINTS ARE SPREAD //
+
+	/** Rows and columns, like lines on a globe. This is the default. */
 	public HSphereLayout useUV() {
 		return setLayout(0);
 	}
+
+	/** One spiral running from pole to pole. */
 	public HSphereLayout useSpiral() {
 		return setLayout(1);
 	}
+
+	/** Rings with fewer points towards the poles, so the spacing stays even. */
 	public HSphereLayout useProportional() {
 		return setLayout(2);
 	}
+
+	/** 0 = UV, 1 = spiral, 2 = proportional. `useUV()` and friends are easier to read. */
 	public HSphereLayout setLayout(int i) {
 		whichLayout = i;
 		return this;
 	}
 
+	public int layoutMode() {
+		return whichLayout;
+	}
 
-	/*
-		Infinite extension on radius, or x,y,z 
-		values taken from HConstants
-	*/
+	/**
+	 * Returns how many points fit on the sphere with the current settings.
+	 */
+	public int numPoints() {
+		int points = 0;
+		switch (whichLayout) {
+
+			case 1:
+				points = spiralPoints;
+				break;
+
+			case 2:
+				if (positions.size() > 0) {
+					points = positions.size();
+				} else {
+					//same calc as in the getProportionalPoint method, just trimmed to count points
+					int tDetail = (int) Math.floor(detail/2);
+					float pi_inc = (float) (phiEnd - phiStart)/detail;
+					for (int i = 0; i <= detail; i++) {
+						float phi = (float) phiStart + (i * pi_inc);
+						float theta = 0.0f;
+						float theta_inc = (float) 1.0f/(tDetail*sin(phi));
+						if (theta_inc > 0.0f && theta_inc < 1.0f) {
+							int tSteps = (int) Math.floor((thetaEnd - thetaStart) / theta_inc);
+							for (int j = 0; j <= tSteps; j++) {
+								points++;
+							}
+
+						} else {
+							points++;
+						}
+					}
+				}
+				break;
+
+			case 0:
+			default:
+				points = numRows * numCols;
+				break;
+		}
+
+		return points;
+	}
+
+	// WHAT HAPPENS WHEN THE SPHERE IS FULL //
+	//
+	// A full sphere starts again from its first point, one step further out:
+	// either with a bigger radius (the default) or moved along an axis.
+
 	public HSphereLayout extendX() {
-		setExtension(4);
-		return this;
+		return setExtension(4);
 	}
+
 	public HSphereLayout extendNegativeX() {
-		setExtension(-4);
-		return this;
+		return setExtension(-4);
 	}
+
 	public HSphereLayout extendY() {
-		setExtension(5);
-		return this;
+		return setExtension(5);
 	}
+
 	public HSphereLayout extendNegativeY() {
-		setExtension(-5);
-		return this;
+		return setExtension(-5);
 	}
+
 	public HSphereLayout extendZ() {
-		setExtension(6);
-		return this;
+		return setExtension(6);
 	}
+
 	public HSphereLayout extendNegativeZ() {
-		setExtension(-6);
-		return this;
+		return setExtension(-6);
 	}
 
 	public HSphereLayout extendRadius() {
 		return extendRadius(radiusMod);
 	}
+
+	/** Grows the radius by `r` each time the sphere fills. */
 	public HSphereLayout extendRadius(float r) {
 		radiusMod = r;
-		setExtension(19);
-		return this;
-	}
-	public HSphereLayout extendNegativeRadius(float r) {
-		radiusMod = r;
-		setExtension(-19);
-		return this;
+		radiusModSet = true;
+		return setExtension(19);
 	}
 
+	/** Shrinks the radius by `r` each time the sphere fills. */
+	public HSphereLayout extendNegativeRadius(float r) {
+		radiusMod = r;
+		radiusModSet = true;
+		return setExtension(-19);
+	}
+
+	/**
+	 * H.X (4), H.Y (5), H.Z (6) or H.RADIUS (19); negative to go the other
+	 * way. `extendX()` and friends are easier to read.
+	 */
 	public HSphereLayout setExtension(int i) {
 		extensionMethod = i;
 		return this;
 	}
 
+	public int extension() {
+		return extensionMethod;
+	}
+
+	// UV SETTINGS //
+
+	public HSphereLayout cols(int i) {
+		numCols = i;
+		return this;
+	}
+
+	public int cols() {
+		return numCols;
+	}
+
+	public HSphereLayout rows(int i) {
+		numRows = i;
+		return this;
+	}
+
+	public int rows() {
+		return numRows;
+	}
+
+	/** Leaves the top and bottom points of the sphere empty. */
+	public HSphereLayout ignorePoles() {
+		avoidPoles = true;
+		positions.clear();
+		return this;
+	}
+
+	public HSphereLayout includePoles() {
+		avoidPoles = false;
+		positions.clear();
+		return this;
+	}
+
+	public boolean ignoresPoles() {
+		return avoidPoles;
+	}
+
+	/** Shifts every second row sideways, for a diamond pattern. */
+	public HSphereLayout offsetRows(boolean b) {
+		oddRowOffset = b;
+		positions.clear();
+		return this;
+	}
+
+	public boolean offsetRows() {
+		return oddRowOffset;
+	}
+
+	// SPIRAL SETTINGS //
+
+	public HSphereLayout phiModifier(float f) {
+		phiMod = f;
+		return this;
+	}
+
+	public float phiModifier() {
+		return phiMod;
+	}
+
+	/**
+	 * Sets how many points the SPIRAL holds. The UV count comes from
+	 * `cols()` and `rows()`, the proportional count from `detail()`.
+	 */
+	public HSphereLayout numPoints(int i) {
+		spiralPoints = i;
+		spiralOffset = 2.0f / spiralPoints;
+		return this;
+	}
+
+	// PROPORTIONAL SETTINGS //
+
+	/** Sets the number of rings. Values of 4 or less are ignored. */
+	public HSphereLayout detail(int d) {
+		if (d > 4) {
+			detail = d;
+			positions.clear();
+		}
+		return this;
+	}
+
+	public int detail() {
+		return detail;
+	}
+
+	/** Degrees. 0 is the top of the sphere, 180 the bottom. */
+	public HSphereLayout phiStart(float a) {
+		phiStart = radians(a);
+		positions.clear();
+		return this;
+	}
+
+	public float phiStart() {
+		return degrees(phiStart);
+	}
+
+	public HSphereLayout phiEnd(float a) {
+		phiEnd = radians(a);
+		positions.clear();
+		return this;
+	}
+
+	public float phiEnd() {
+		return degrees(phiEnd);
+	}
+
+	/** Degrees around the sphere, 0 to 360. */
+	public HSphereLayout thetaStart(float a) {
+		thetaStart = radians(a);
+		positions.clear();
+		return this;
+	}
+
+	public float thetaStart() {
+		return degrees(thetaStart);
+	}
+
+	public HSphereLayout thetaEnd(float a) {
+		thetaEnd = radians(a);
+		positions.clear();
+		return this;
+	}
+
+	public float thetaEnd() {
+		return degrees(thetaEnd);
+	}
+
+	// POINTS //
+
+	@Override
+	public PVector getNextPoint() {
+
+		PVector point;
+
+		switch (whichLayout) {
+
+			case 0 :
+				point = getUVPoint();
+				break;
+
+			case 1:
+				point = getFibPoint();
+				break;
+
+			case 2:
+				point = getProportionalPoint();
+				break;
+
+			default:
+				point = getUVPoint();
+				break;
+		}
+
+		//add center location of layout
+		point.add(loc);
+
+		++currentIndex;
+
+		lastPoint = point.copy();
+		lastRotations = null;
+
+		return point;
+	}
+
+	@Override
+	public boolean hasPoint() {
+		return true;
+	}
+
+	// EXTRAS //
+	//
+	// Turning an object to face away from the center takes two steps:
+	//
+	//     d.rotationX( layout.getRotationX() );
+	//     PVector ax = layout.getRotationAxis();
+	//     d.rotationOnAxis( layout.getRotationAxisAngle(), ax.x, ax.y, ax.z );
+
+	/** Always 0; see `getRotationX()`, `getRotationAxisAngle()`, `getRotationAxis()`. */
+	@Override
+	public float getRotation() {
+		return 0;
+	}
+
+	/** Step one: the rotation around the x axis, in degrees. */
+	@Override
+	public float getRotationX() {
+		return degrees(lastRotations()[0]);
+	}
+
+	/** Always 0; the second rotation is around `getRotationAxis()`, not the y axis. */
+	@Override
+	public float getRotationY() {
+		return 0;
+	}
+
+	/** Step two: the angle to turn around `getRotationAxis()`, in degrees. */
+	public float getRotationAxisAngle() {
+		return degrees(lastRotations()[1]);
+	}
+
+	/** Step two: the axis to turn around. */
+	public PVector getRotationAxis() {
+		float[] r = lastRotations();
+		return new PVector(r[2], r[3], r[4]);
+	}
+
+	@Override
+	public float getScale() {
+		return 1;
+	}
+
+	@Override
+	public float getSize() {
+		return 0;
+	}
+
+	/**
+	 * Returns the rotation for any point as five numbers, in RADIANS:
+	 * x rotation, angle around the axis, then the axis x, y, z.
+	 */
+	public float[] getRotations(PVector p) {
+
+		float xR;
+		float yR;
+
+		PVector force = PVector.sub(p, loc);
+		force.normalize();
+
+		PVector p1 = new PVector();
+		PVector p2 = new PVector();
+		PVector d = new PVector();
+		p1.x = 0;
+		p1.y = 0;
+		p2.x = sqrt(1 - (force.y * force.y));
+		p2.y = force.y;
+		d = PVector.sub(p2, p1);
+		d.normalize();
+
+		xR = PVector.angleBetween(d, new PVector(1, 0, 0));
+		if (p1.y < p2.y) {
+			xR *= -1;
+		}
+
+		PVector yAxisAdjust = new PVector(0, sin(xR + radians(90)), cos(xR + radians(90)));
+
+		p1.x = 0;
+		p1.y = 0;
+		p2.x = force.x;
+		p2.y = force.z;
+		d = PVector.sub(p2, p1);
+		d.normalize();
+
+		yR = PVector.angleBetween(d, new PVector(0, 1, 0));
+		if (p2.x < p1.x) {
+			yR = -yR;
+		}
+
+		return new float[] { xR, yR, yAxisAdjust.x, yAxisAdjust.y, yAxisAdjust.z};
+	}
+
+	// POOL PATTERN //
+
+	@Override
+	public void applyTo(HDrawable target) {
+		PVector pos = getNextPoint();
+		target.loc(pos);
+
+		if (rotateTarget) {
+			float[] r = lastRotations();
+			target.rotationXRad(r[0]);
+			target.rotationOnAxisRad(r[1], r[2], r[3], r[4]);
+		}
+	}
+
+	// HELPERS //
+
+	// the rotation for the point handed out last / worked out once, when first asked for
+	private float[] lastRotations() {
+		if (lastRotations == null) {
+			lastRotations = (lastPoint == null)
+				? new float[] { 0, 0, 0, 1, 0 }
+				: getRotations(lastPoint);
+		}
+		return lastRotations;
+	}
+
+	// called when the sphere is full
 	private HSphereLayout extendLayout(int newIndex) {
 		currentIndex = newIndex;
 
@@ -279,150 +709,6 @@ public class HSphereLayout implements HLayout {
 		return this;
 	}
 
-
-	/*******************************************************************/
-	/*
-		helper functions
-	*/
-	public int numPoints() {
-		int points = 0;
-		switch (whichLayout) {
-			
-			case 1:
-				points = n;
-				break;
-
-			case 2:
-				if (positions.size() > 0) {
-					points = positions.size();
-				} else {
-					//same calc as in the getProportionalPoint method, just trimmed to count points
-					int tDetail = (int) Math.floor(detail/2);
-					float pi_inc = (float) (phi_end - phi_start)/detail;
-					for (int i = 0; i <= detail; i++) {
-						float phi = (float) phi_start + (i * pi_inc);
-						float theta = 0.0f;
-						float theta_inc = (float) 1.0f/(tDetail*sin(phi));
-						if (theta_inc > 0.0f && theta_inc < 1.0f) {
-							int tSteps = (int) Math.floor((theta_end - theta_start) / theta_inc);
-							for (int j = 0; j <= tSteps; j++) {
-								points++;
-							}
-
-						} else {
-							points++;
-						}
-					}
-				}
-				break;
-
-			case 0:
-			default:
-				points = numRows * numCols;
-				break;
-		}
-
-		return points;
-	}
-
-
-	/*******************************************************************/
-
-	/*
-		UV Sphere related methods
-	*/
-	public HSphereLayout cols(int i) {
-		numCols = i;
-		return this;
-	}
-
-	public HSphereLayout rows(int i) {
-		numRows = i;
-		return this;
-	}
-
-	public int cols() {
-		return numCols;
-	}
-
-	public int rows() {
-		return numRows;
-	}
-
-	public HSphereLayout ignorePoles() {
-		avoidPoles = true;
-		return this;
-	}
-	public HSphereLayout includePoles() {
-		avoidPoles = false;
-		return this;
-	}
-	public HSphereLayout offsetRows(boolean b) {
-		oddRowOffset = b;
-		return this;
-	}
-	boolean offsetRows() {
-		return oddRowOffset;
-	}
-
-
-	/*******************************************************************/
-
-	/*
-		Fibonacci spiral related methods
-	*/
-	public HSphereLayout phiModifier(float f) {
-		phiMod = f;
-		return this;
-	}
-
-	public HSphereLayout numPoints(int i) {
-		n = i;
-		off = 2.0f / n;
-		return this;
-	}
-
-
-	/*******************************************************************/	
-
-	/* Proportional sin(phi) methods */
-	public HSphereLayout detail(int d) {
-		if (d > 4) {
-			detail = d;
-		}
-		return this;
-	}
-
-	public int detail() {
-		return detail;
-	}
-
-	public HSphereLayout phiStart(float a) {
-		phi_start = radians(a);
-		return this;
-	}
-
-	public HSphereLayout phiEnd(float a) {
-		phi_end = radians(a);
-		return this;
-	}
-
-	public HSphereLayout thetaStart(float a) {
-		theta_start = radians(a);
-		return this;
-	}
-
-	public HSphereLayout thetaEnd(float a) {
-		theta_end = radians(a);
-		return this;
-	}
-
-
-	/*******************************************************************/
-
-	/*
-		different methods to determine point
-	*/
 	private PVector getUVPoint() {
 		//handle infinite layout
 		if (currentIndex >= (numCols * numRows)) {
@@ -456,13 +742,13 @@ public class HSphereLayout implements HLayout {
 
 	private PVector getFibPoint() {
 		//handle infinite layout
-		if (currentIndex >= n) {
+		if (currentIndex >= spiralPoints) {
 			extendLayout(0);
 		}
 
-		float y = currentIndex * off - 1 + (off / 3);
+		float y = currentIndex * spiralOffset - 1 + (spiralOffset / 3);
 		float r = sqrt(1 - y*y);
-		float phi = currentIndex * increment * phiMod;
+		float phi = currentIndex * spiralIncrement * phiMod;
 
 		PVector p = new PVector(cos(phi)*r, y, sin(phi)*r);
 		p.normalize();
@@ -472,35 +758,30 @@ public class HSphereLayout implements HLayout {
 	}
 
 	private PVector getProportionalPoint() {
-		/*
-			Not a big fan of pre calculating angles...
-			...can it be converted linearly based on currentIndex?
-		*/
 		if (positions.size()==0) {
 			//set up the angles....
 			int tDetail = (int) Math.floor(detail/2);
 
-			//float pi_inc = (float) PConstants.PI/detail;
-			float pi_inc = (float) (phi_end - phi_start)/detail;
+			float pi_inc = (float) (phiEnd - phiStart)/detail;
 
 			for (int i = 0; i <= detail; i++) {
 
-				float phi = (float) phi_start + (i * pi_inc);
+				float phi = (float) phiStart + (i * pi_inc);
 				float theta = 0.0f;
 				float theta_inc = (float) 1.0f/(tDetail*sin(phi));
 
 				if (theta_inc > 0.0f && theta_inc < 1.0f) {
 					//not a pole...
-					int tSteps = (int) Math.floor((theta_end - theta_start) / theta_inc);
+					int tSteps = (int) Math.floor((thetaEnd - thetaStart) / theta_inc);
 
 					//only do things if we have 1+ steps, avoids division by zero issues on the theta_inc
 					if (tSteps > 0) {
 
 						//mod to even out the weird spacing that sometimes happens
-						theta_inc = (float) (theta_end - theta_start) / tSteps;
-						
+						theta_inc = (float) (thetaEnd - thetaStart) / tSteps;
+
 						for (int j = 0; j <= tSteps; j++) {
-							theta = (float) theta_start + (j * theta_inc);
+							theta = (float) thetaStart + (j * theta_inc);
 
 							if (oddRowOffset == true && i % 2 > 0) {
 								//adds an offset to give a diamond pattern
@@ -525,7 +806,6 @@ public class HSphereLayout implements HLayout {
 			}
 		}// end angle set up
 
-
 		//handle infinite layout
 		if (currentIndex >= positions.size()) {
 			extendLayout(0);
@@ -535,147 +815,11 @@ public class HSphereLayout implements HLayout {
 
 		PVector angle = positions.get(currentIndex);
 
-		// p.x = radius * sin(angle.x) * cos(angle.y);
-		// p.y = radius * cos(angle.x);
-		// p.z = radius * sin(angle.x) * sin(angle.y);
-
-		//change from original code above to make it draw from top of sphere, not bottom
+		//draws from the top of the sphere, not the bottom
 		p.x = radius * cos(angle.x - PConstants.HALF_PI) * cos(angle.y);
 		p.y = radius * sin(angle.x - PConstants.HALF_PI);
 		p.z = radius * cos(angle.x - PConstants.HALF_PI) * sin(angle.y);
 
 		return p;
-	}
-
-
-	/*******************************************************************/
-	/*
-		Helper method to return the rotation values and axis as a 5 item float array
-		for users that want to use the layout independently of a drawable pool
-	*/
-	public float[] getRotations(PVector p) {
-
-		float xR;
-   		float yR;
-		
-		PVector force = PVector.sub(p, loc);
-		force.normalize();
-
-		PVector p1 = new PVector();
-		PVector p2 = new PVector();
-		PVector d = new PVector();
-		p1.x = 0;
-		p1.y = 0;
-		p2.x = sqrt(1 - (force.y * force.y));
-		p2.y = force.y;
-		d = PVector.sub(p2, p1);
-		d.normalize();
-
-		xR = PVector.angleBetween(d, new PVector(1, 0, 0));
-		if (p1.y < p2.y) {
-			xR *= -1;
-		}
-
-		PVector yAxisAdjust = new PVector(0, sin(xR + radians(90)), cos(xR + radians(90)));
-		
-		p1.x = 0;
-		p1.y = 0;
-		p2.x = force.x;
-		p2.y = force.z;
-		d = PVector.sub(p2, p1);
-		d.normalize();
-
-		yR = PVector.angleBetween(d, new PVector(0, 1, 0));
-		if (p2.x < p1.x) {
-			yR = -yR;
-		}
-
-		return new float[] { xR, yR, yAxisAdjust.x, yAxisAdjust.y, yAxisAdjust.z};
-	}
-
-	private void applyRotation(HDrawable t, PVector p) {
-			
-       		float xR;
-       		float yR;
-			
-			PVector force = PVector.sub(p, loc);
-			force.normalize();
-
-			PVector p1 = new PVector();
-			PVector p2 = new PVector();
-			PVector d = new PVector();
-			p1.x = 0;
-			p1.y = 0;
-			p2.x = sqrt(1 - (force.y * force.y));
-			p2.y = force.y;
-			d = PVector.sub(p2, p1);
-			d.normalize();
-
-			xR = PVector.angleBetween(d, new PVector(1, 0, 0));
-			if (p1.y < p2.y) {
-				xR *= -1;
-			}
-
-			PVector yAxisAdjust = new PVector(0, sin(xR + radians(90)), cos(xR + radians(90)));
-			
-			p1.x = 0;
-			p1.y = 0;
-			p2.x = force.x;
-			p2.y = force.z;
-			d = PVector.sub(p2, p1);
-			d.normalize();
-
-			yR = PVector.angleBetween(d, new PVector(0, 1, 0));
-			if (p2.x < p1.x) {
-				yR = -yR;
-			}
-
-			t.rotationXRad(xR);
-			t.rotationOnAxisRad(yR, yAxisAdjust.x, yAxisAdjust.y, yAxisAdjust.z);
-	}
-
-
-	@Override
-	public PVector getNextPoint() {
-
-		PVector point;
-
-		switch (whichLayout) {
-			
-			case 0 :
-				point = getUVPoint();
-				break;
-
-			case 1:
-				point = getFibPoint();
-				break;
-
-			case 2:
-				point = getProportionalPoint();
-				break;
-
-			default:
-				point = getUVPoint();
-				break;
-		}
-
-		//add center location of layout
-		point.add(loc);
-
-		++currentIndex;
-
-		return point;
-	}
-
-	@Override
-	public void applyTo(HDrawable target) {
-		PVector pos = getNextPoint();
-		target.loc(pos);
-
-		//check for rotation
-		if (rotateTarget == true) {
-			applyRotation(target, pos);
-		}
-
 	}
 }

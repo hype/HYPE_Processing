@@ -124,8 +124,8 @@ void visualizeHelper() {
 	strokeWeight(1);
 	stroke(#666666);
 	noFill();
-	line(0, stageH/2, stageW, stageH/2);
-	line(stageW/2, 0, stageW/2, stageH);
+	line(0, h, stageW, h);
+	line(w, 0, w, stageH);
 
 	// keep track of the FPS in the title bar
 

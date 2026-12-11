@@ -54,19 +54,19 @@ void setup() {
 
 	for (int i = 0; i < numAssets; ++i) {
 		d[i] = new HSprite();
-		d[i].texture( tex[ (int)random(tex.length) ] );    // get a random texture, tex[0] = tex1.png, tex[1] = tex2.png, tex[2] = tex3.png
-		d[i].size(spriteSize);                             // set the size of the sprite
-		d[i].anchorAt(H.CENTER);                           // set the anchor point of the sprite
-		d[i].noStroke();                                   // turn off the stroke
-		d[i].fill( colors.getColorAt( i%colors.size() ) ); // set the fill color of the sprite / use modulo to loop through the colors
+		d[i].texture( tex[ (int)random(tex.length) ] );          // get a random texture, tex[0] = tex1.png, tex[1] = tex2.png, tex[2] = tex3.png
+		d[i].size(spriteSize);                                   // set the size of the sprite
+		d[i].anchorAt(H.CENTER);                                 // set the anchor point of the sprite
+		d[i].noStroke();                                         // turn off the stroke
+		d[i].fill( colors.getColorAt( i%colors.size() ) );       // set the fill color of the sprite / use modulo to loop through the colors
 		d[i].loc(0,0);
 
-		orb[i] = new HOrbiter3D(w, h, 0);                  // create 360 HOrbiter3D objects, set x,y,z to the center of the stage
-		orb[i].radius(300); 			                   // set the radius of the orbit
-		orb[i].ySpeed(0.5); 			                   // set the y speed of the orbit
-		orb[i].zSpeed(0.5); 			                   // set the z speed of the orbit
-		orb[i].yAngle( (i+1)*2 ); 		                   // set the y angle of the orbit // this creates an y offset for each sprite
-		orb[i].zAngle( (i+1)*3 ); 		                   // set the z angle of the orbit // this creates an z offset for each sprite
+		orb[i] = new HOrbiter3D(w, h, 0);                        // create 360 HOrbiter3D objects, set x,y,z to the center of the stage
+		orb[i].radius(300);                                      // set the radius of the orbit
+		orb[i].ySpeed(0.5);                                      // set the y speed of the orbit
+		orb[i].zSpeed(0.5);                                      // set the z speed of the orbit
+		orb[i].yAngle( (i+1)*2 );                                // set the y angle of the orbit // this creates an y offset for each sprite
+		orb[i].zAngle( (i+1)*3 );                                // set the z angle of the orbit // this creates an z offset for each sprite
 
 		oscS[i] = new HOscillator().range(0.1, 1.0).speed(0.1).freq(10).currentStep(i*0.6);
 		oscR[i] = new HOscillator().range(-180, 180).speed(0.1).freq(10).currentStep(i*0.3);
@@ -105,5 +105,3 @@ void visualizeHelper() {
 		"FPS: " + (int)frameRate
 	);
 }
-
-

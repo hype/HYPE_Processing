@@ -1,14 +1,35 @@
 package hype.extended.behavior;
 
+import hype.H;
 import hype.HDrawable3D;
 import hype.HBehavior;
 import hype.HDrawable;
 import hype.interfaces.HConstants;
+import hype.interfaces.HValue;
 import processing.core.PApplet;
 import processing.core.PVector;
 
 
-public class HProximity extends HBehavior {
+/**
+ * A value that rises as two spots come close and falls as they part.
+ *
+ *     proximity.run(d.x(), d.y(), mouseX, mouseY);
+ *     d.alpha( (int)proximity.cur() );
+ *
+ * `run(x, y, toX, toY)` measures from one spot to the other. Further apart
+ * than `radius()` the value heads for `min()`; closer, it heads towards
+ * `max()`. It gets there with `ease()` and `spring()`, so it keeps its own
+ * momentum: use one HProximity for each object. Read it with `cur()`.
+ *
+ * The old way still works: give it a `target()` and a `property()` and let
+ * `H.drawStage()` run it. The other spot is then the mouse, or the
+ * `neighbor()`. That way drives ALPHA, WIDTH, HEIGHT, SCALE, SIZE and the
+ * rotations; it does nothing for X, Y, Z or LOCATION.
+ *
+ * The two constructors start differently: the empty one starts heading
+ * for `max()`, the five-value one for 0.
+ */
+public class HProximity extends HBehavior implements HValue {
 
 	private HDrawable target, neighbor;
 	private int property;
@@ -85,8 +106,9 @@ public class HProximity extends HBehavior {
 		return property;
 	}
 
+	/** The object to measure to, the old way. `neighbor(null)` goes back to the mouse. */
 	public HProximity neighbor(HDrawable d) {
-		useMouse = false;
+		useMouse = (d == null);
 		neighbor = d;
 		return this;
 	}
@@ -140,8 +162,28 @@ public class HProximity extends HBehavior {
 		return ease;
 	}
 
-	private void run(float x, float y) {
-		dist = ((target.x() - x) * (target.x() - x)) + ((target.y() - y) * (target.y() - y));
+	/**
+	 * Measures from the target to the mouse or the neighbor, the way the
+	 * old way does, without writing anything into the target. Does nothing
+	 * when there is no target; use `run(x, y, toX, toY)` then.
+	 */
+	@Override
+	public void run() {
+		if(target == null) return;
+
+		if (useMouse) {
+			run(target.x(), target.y(), H.app().mouseX, H.app().mouseY);
+		} else {
+			run(target.x(), target.y(), neighbor.x(), neighbor.y());
+		}
+	}
+
+	/**
+	 * Measures from the spot `x`, `y` to the spot `toX`, `toY` and moves the
+	 * value on by one frame. Call this once a frame, then read it with `cur()`.
+	 */
+	public void run(float x, float y, float toX, float toY) {
+		dist = ((x - toX) * (x - toX)) + ((y - toY) * (y - toY));
 
 		if (dist < rSq) {
 			goal = (1 - (dist / rSq)) * range + min;
@@ -153,14 +195,24 @@ public class HProximity extends HBehavior {
 		value += speed;
 	}
 
+	/** The value for the current frame, between `min()` and `max()` once it has settled. */
+	@Override
+	public float cur()  { return value; }
+	@Override
+	public float cur1() { return value; }
+	@Override
+	public float cur2() { return value; }
+	@Override
+	public float cur3() { return value; }
+
 	@Override
 	public void runBehavior(PApplet app) {
 		if(target ==null) return;
 
 		if (useMouse == true) {
-			run(app.mouseX, app.mouseY);
+			run(target.x(), target.y(), app.mouseX, app.mouseY);
 		} else {
-			run(neighbor.x(), neighbor.y());
+			run(target.x(), target.y(), neighbor.x(), neighbor.y());
 		}
 
 		float v1 = value;

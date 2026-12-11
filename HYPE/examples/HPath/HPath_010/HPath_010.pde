@@ -54,7 +54,6 @@ void setup() {
 		d[i] = new HPath();
 		d[i].star( ranEdges, ranDepth );
 		d[i].size(dSize);
-		d[i].strokeWeight(0);
 		d[i].noStroke();
 		d[i].fill(#000000);
 		d[i].vertexColors(colors);

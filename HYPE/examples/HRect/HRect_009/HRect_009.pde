@@ -30,14 +30,14 @@ void setup() {
 
 	canvas = new HCanvas(P3D).autoClear(false).fade(3);
 
-	r1 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
 
 	d1 = new HRect(100);
-	d1.rounding(20).strokeWeight(0).noStroke().fill(#FF3300).anchorAt(H.CENTER).loc(-m,-m);
+	d1.rounding(20).noStroke().fill(#FF3300).anchorAt(H.CENTER).loc(-m,-m);
 
-	d2 = (HRect) d1.createCopy().fill(#FF6600).loc(m,-m);
-	d3 = (HRect) d1.createCopy().fill(#FF9900).loc(-m,m);
-	d4 = (HRect) d1.createCopy().fill(#FFCC00).loc(m,m);
+	d2 = d1.createCopy().fill(#FF6600).loc(m,-m);
+	d3 = d1.createCopy().fill(#FF9900).loc(-m,m);
+	d4 = d1.createCopy().fill(#FFCC00).loc(m,m);
 
 	grp = new HGroup();
 	grp.noStroke();
@@ -52,12 +52,12 @@ void setup() {
 
 void draw() {
 	background(clrBg);
-	visualizeHelper();
-
 	r1.run();
 
 	grp.rotation( r1.cur() );
 	canvas.draw(this.g);
+
+	visualizeHelper();
 }
 
 // **************************************************
@@ -70,15 +70,15 @@ void visualizeHelper() {
 	stroke(#0095a8);
 	fill(#333333);
 
-	ellipse( w, h, 6, 6);
+	ellipse(w, h, 6, 6);
 
 	// visualize the center of the stage
 
 	strokeWeight(1);
 	stroke(#666666);
 	noFill();
-	line(0, stageH/2, stageW, stageH/2);
-	line(stageW/2, 0, stageW/2, stageH);
+	line(0, h, stageW, h);
+	line(w, 0, w, stageH);
 
 	// keep track of the FPS in the title bar
 

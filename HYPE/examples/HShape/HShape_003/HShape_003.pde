@@ -32,7 +32,7 @@ void setup() {
 	w = stageW/2;
 	h = stageH/2;
 
-	d1 = (HShape) new HShape(pathToData + "bot1.svg");
+	d1 = new HShape(pathToData + "bot1.svg");
 	d1.size(600);
 	d1.enableStyle(false);
 	d1.strokeWeight(1);
@@ -44,7 +44,7 @@ void setup() {
 	pickedS = new color[d1.numChildren()];
 	pickedF = new color[d1.numChildren()];
 
-	for (int i=0; i<d1.numChildren(); ++i) {
+	for (int i = 0; i < d1.numChildren(); ++i) {
 		oscS[i] = new HOscillator().range(0.1, 5).speed(1).freq( (int)random(5,10) ).currentStep( (int)random(999) ).waveform(H.EASE);
 		pickedS[i] = colors1.getColor();
 		pickedF[i] = colors2.getColor();
@@ -54,7 +54,7 @@ void setup() {
 void draw() {
 	background(clrBg);
 
-	for (int i=0; i<d1.numChildren(); ++i) {
+	for (int i = 0; i < d1.numChildren(); ++i) {
 		oscS[i].run();
 		d1.strokeWeight( oscS[i].cur() );
 		if(frameCount%90==0) {
@@ -87,5 +87,3 @@ void visualizeHelper() {
 		"FPS: " + (int)frameRate
 	);
 }
-
-

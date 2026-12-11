@@ -12,10 +12,10 @@ String pathToData = "../data/";
 PImage        i1;
 
 int           numAssets = 25;
-HCylinder[]   d  = new HCylinder[numAssets];
-HOscillator[] oX = new HOscillator[numAssets];
-HOscillator[] oY = new HOscillator[numAssets];
-HOscillator[] oZ = new HOscillator[numAssets];
+HCylinder[]   d     = new HCylinder[numAssets];
+HOscillator[] oscRX = new HOscillator[numAssets];
+HOscillator[] oscRY = new HOscillator[numAssets];
+HOscillator[] oscRZ = new HOscillator[numAssets];
 
 // **************************************************
 
@@ -25,25 +25,25 @@ void settings() {
 }
 
 void setup() {
-	H.init(this); // initialize HYPE library
+	H.init(this);                            // initialize HYPE library
 	background(clrBg);
 
-	w = stageW/2; // move the origin (0,0) to the center of the stage / x
-	h = stageH/2; // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;                            // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;                            // move the origin (0,0) to the center of the stage / y
 
 	i1 = loadImage(pathToData + "tex5.png"); // image used for HCylinder texture
 
 	for (int i = 0; i < numAssets; ++i) {
-		d[i] = new HCylinder(); // create an HCylinder object
-		d[i].size(250+(i*5));   // set the size of the object
-		d[i].stroke(#CCCCCC);   // set the stroke color
-		d[i].fill(#FF3300);     // set the fill color
-		d[i].loc(w, h);         // set the location (x,y) of the object
-		d[i].texture(i1);       // set the texture of the object
+		d[i] = new HCylinder();              // create an HCylinder object
+		d[i].size(250+(i*5));                // set the size of the object
+		d[i].stroke(#CCCCCC);                // set the stroke color
+		d[i].fill(#FF3300);                  // set the fill color
+		d[i].loc(w, h);                      // set the location (x,y) of the object
+		d[i].texture(i1);                    // set the texture of the object
 
-		oX[i] = new HOscillator().range(-360, 360).speed(0.1).freq(1).currentStep(i*1.25);
-		oY[i] = new HOscillator().range(-360, 360).speed(0.2).freq(1).currentStep(i*1.25);
-		oZ[i] = new HOscillator().range(-360, 360).speed(0.3).freq(1).currentStep(i*1.25);
+		oscRX[i] = new HOscillator().range(-360, 360).speed(0.1).freq(1).currentStep(i*1.25);
+		oscRY[i] = new HOscillator().range(-360, 360).speed(0.2).freq(1).currentStep(i*1.25);
+		oscRZ[i] = new HOscillator().range(-360, 360).speed(0.3).freq(1).currentStep(i*1.25);
 	}
 }
 
@@ -53,13 +53,13 @@ void draw() {
 	lights();
 
 	for (int i = 0; i < numAssets; ++i) {
-		oX[i].run();
-		oY[i].run();
-		oZ[i].run();
+		oscRX[i].run();
+		oscRY[i].run();
+		oscRZ[i].run();
 
-		d[i].rotationX(oX[i].cur());
-		d[i].rotationY(oY[i].cur());
-		d[i].rotationZ(oZ[i].cur());
+		d[i].rotationX(oscRX[i].cur());
+		d[i].rotationY(oscRY[i].cur());
+		d[i].rotationZ(oscRZ[i].cur());
 		d[i].draw(this.g);
 	}
 

@@ -25,11 +25,11 @@ void setup() {
 	h = stageH/2;
 
 	// star( numPoints, innerRadius, rotation )
-	d1 = (HPath) new HPath().star( 5, 0.5, 0 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).loc(w-275, h);
-	d2 = (HPath) new HPath().star( 5, 0.5, -90 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).loc(w, h);
-	d3 = (HPath) new HPath().star( 5, 0.5, 90 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).loc(w+275, h);
+	d1 = new HPath().star( 5, 0.5, 0 ).size(200).strokeWeight(4).stroke(#FF9900).fill(#111111).anchor(100,100).loc(w-275, h);
+	d2 = new HPath().star( 5, 0.5, -90 ).size(200).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).loc(w, h);
+	d3 = new HPath().star( 5, 0.5, 90 ).size(200).strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).loc(w+275, h);
 
-	t1 = (HText) new HText("Heavy Metal").size(18).strokeWeight(0).noStroke().fill(#FF3300).loc(d3.x(), h+125);
+	t1 = new HText("Heavy Metal").size(18).noStroke().fill(#FF3300).loc(d3.x(), h+125);
 }
 
 void draw() {

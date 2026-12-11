@@ -1,5 +1,6 @@
 package hype.extended.behavior;
 
+import hype.H;
 import hype.HBehavior;
 import hype.HMath;
 import hype.HVector;
@@ -12,6 +13,26 @@ import java.util.Iterator;
 
 import processing.core.PApplet;
 
+/**
+ * Objects that steer towards a goal, each turning a little at a time and
+ * twitching as it goes.
+ *
+ *     swarm.run();
+ *     for (int i = 0; i < numAssets; ++i) d[i].draw(this.g);
+ *
+ * Hand it the objects with `addTarget(d)` and one or more goals with
+ * `addGoal(x, y)`; `run()` turns and moves every object towards the goal
+ * nearest to it. With no goal they head for `idleGoal()`.
+ *
+ * Two things to know:
+ *
+ * - `run()` also sets each object's z to the z of its goal. Set your own z
+ *   after `run()`, not before.
+ * - The twitch depends on an object's place in the list of targets, so
+ *   several swarms with one target each all twitch the same way.
+ *
+ * The old way still works: `H.drawStage()` runs it once it has a target.
+ */
 public class HSwarm extends HBehavior {
 	private HLinkedHashSet<HLocatable> goals;
 	private HLinkedHashSet<HDirectable> targets;
@@ -127,8 +148,19 @@ public class HSwarm extends HBehavior {
 		return goal;
 	}
 
+	/**
+	 * Moves every target one step towards its nearest goal. Call this once
+	 * a frame, then draw the targets yourself:
+	 *
+	 *     swarm.run();
+	 *     d.draw(this.g);
+	 *
+	 * Each target is turned towards the goal, twitched a little by noise,
+	 * and moved forward by `speed()`. Its z is set to the z of the goal.
+	 */
 	@Override
-	public void runBehavior(PApplet app) {
+	public void run() {
+		PApplet app = H.app();
 		int numTargets = targets.size();
 		Iterator<HDirectable> it = targets.iterator();
 		for(int i=0; i<numTargets; ++i) {
@@ -164,6 +196,11 @@ public class HSwarm extends HBehavior {
 			target.y(target.y() + (float)Math.sin(rot)* speed);
 			target.z(goalz);
 		}
+	}
+
+	@Override
+	public void runBehavior(PApplet app) {
+		run();
 	}
 
 	@Override

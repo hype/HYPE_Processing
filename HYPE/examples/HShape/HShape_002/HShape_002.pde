@@ -25,32 +25,32 @@ void setup() {
 	h = stageH/2;
 	m = 290;
 
-	d1 = (HShape) new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w-m, h-m);
+	d1 = new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w-m, h-m);
 	d1.enableStyle(false).strokeWeight(3).stroke(0).fill(255);
 
-	d2 = (HShape) d1.createCopy().loc(w, h-m).stroke(H.RED, 255).fill(H.MAGENTA, 50);
+	d2 = d1.createCopy().loc(w, h-m).stroke(H.RED, 255).fill(H.MAGENTA, 50);
 
-	d3 = (HShape) d1.createCopy().loc(w+m, h-m).stroke(H.RED, 100).fill(H.GREY, 100);
+	d3 = d1.createCopy().loc(w+m, h-m).stroke(H.RED, 100).fill(H.GREY, 100);
 
-	d4 = (HShape) d1.createCopy().loc(w-m, h).stroke(H.GREEN, 255).fill(H.RED, 100);
+	d4 = d1.createCopy().loc(w-m, h).stroke(H.GREEN, 255).fill(H.RED, 100);
 
-	d5 = (HShape) d1.createCopy().loc(w, h).stroke(H.WHITE, 100).fill(H.GREEN, 50);
+	d5 = d1.createCopy().loc(w, h).stroke(H.WHITE, 100).fill(H.GREEN, 50);
 
-	d6 = (HShape) d1.createCopy().loc(w+m, h).strokeWeight(0).noStroke().fill(H.MAGENTA, 100);
+	d6 = d1.createCopy().loc(w+m, h).noStroke().fill(H.MAGENTA, 100);
 
-	d7 = (HShape) new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w-m, h+m);
+	d7 = new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w-m, h+m);
 	d7.enableStyle(false).strokeWeight(3).stroke(H.GREEN, 255).fill(H.RED, 255);
-	for (int i=0; i<=d7.numChildren(); i+=3) d7.setChild(i); //set every third item to have a green stroke and red fill
+	for (int i = 0; i < d7.numChildren(); i += 3) d7.setChild(i); //set every third item to have a green stroke and red fill
 
-	d8 = (HShape) new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w, h+m);
+	d8 = new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w, h+m);
 	d8.enableStyle(false).strokeWeight(3).stroke(H.MAGENTA, 150).noFill();
-	for (int i=0; i<=d8.numChildren(); i+=2) d8.setChild(i); //set every second item to have a maagenta stroke and no fill
+	for (int i = 0; i < d8.numChildren(); i += 2) d8.setChild(i); //set every second item to have a magenta stroke and no fill
 
-	d9 = (HShape) new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w+m, h+m);
+	d9 = new HShape(pathToData + "bot1.svg").scale(0.9).anchorAt(H.CENTER).loc(w+m, h+m);
 	d9.enableStyle(false).strokeWeight(3).stroke(H.RED, 255).fill(H.YELLOW, 255);
-	for (int i=0; i<=d9.numChildren(); i+=3) d9.setChild(i); //starting from the first item, set every third item to have a yellow fill and no stroke
+	for (int i = 0; i < d9.numChildren(); i += 3) d9.setChild(i); //starting from the first item, set every third item to have a yellow fill and no stroke
 	d9.stroke(H.GREEN, 255).fill(H.RED, 155);
-	for (int i=1; i<=d9.numChildren(); i+=3) d9.setChild(i); //starting from the second item, set every third item to have a red fill and green stroke
+	for (int i = 1; i < d9.numChildren(); i += 3) d9.setChild(i); //starting from the second item, set every third item to have a red fill and green stroke
 
 }
 

@@ -1,47 +1,118 @@
 package hype.extended.layout;
 
-import hype.interfaces.HLayout;
-import hype.H;
 import hype.HDrawable;
+import hype.interfaces.HLayout;
 
 import processing.core.PVector;
 
 public class HGridLayout implements HLayout {
 	private int currentIndex, numCols, numRows;
-	private float startX, startY, startZ, xSpace, ySpace, zSpace;
+	private float startX, startY, startZ;
+	private float spacingX, spacingY, spacingZ;
+
+	// CONSTRUCTORS //
 
 	public HGridLayout() {
-		xSpace = ySpace = zSpace = numCols = 16;
+		numCols = 16;
 		numRows = 0;
+		spacingX = 16;
+		spacingY = 16;
+		spacingZ = 16;
 	}
 
 	public HGridLayout(int numOfColumns) {
 		this();
-		numCols = numOfColumns;
+		cols(numOfColumns);
 	}
 
 	public HGridLayout(int numOfColumns, int numOfRows) {
 		this();
-		numCols = numOfColumns;
-		numRows = numOfRows;
+		cols(numOfColumns);
+		rows(numOfRows);
 	}
 
+	// INDEX //
+
+	@Override
 	public HGridLayout currentIndex(int i) {
 		currentIndex = i;
 		return this;
 	}
 
+	@Override
 	public int currentIndex() {
 		return currentIndex;
 	}
 
+	@Override
 	public HGridLayout resetIndex() {
 		currentIndex = 0;
 		return this;
 	}
 
+	// START LOCATION //
+
+	@Override
+	public HGridLayout startX(float x) {
+		startX = x;
+		return this;
+	}
+
+	@Override
+	public float startX() {
+		return startX;
+	}
+
+	@Override
+	public HGridLayout startY(float y) {
+		startY = y;
+		return this;
+	}
+
+	@Override
+	public float startY() {
+		return startY;
+	}
+
+	@Override
+	public HGridLayout startZ(float z) {
+		startZ = z;
+		return this;
+	}
+
+	@Override
+	public float startZ() {
+		return startZ;
+	}
+
+	@Override
+	public HGridLayout startLoc(float x, float y) {
+		startX = x;
+		startY = y;
+		startZ = 0;
+		return this;
+	}
+
+	@Override
+	public HGridLayout startLoc(float x, float y, float z) {
+		startX = x;
+		startY = y;
+		startZ = z;
+		return this;
+	}
+
+	@Override
+	public PVector startLoc() {
+		return new PVector(startX, startY, startZ);
+	}
+
+	// GRID SETTINGS //
+
+	/**
+	 * Sets the number of columns. Anything below 1 is treated as 1.
+	 */
 	public HGridLayout cols(int numOfColumns) {
-		numCols = numOfColumns;
+		numCols = (numOfColumns < 1) ? 1 : numOfColumns;
 		return this;
 	}
 
@@ -49,6 +120,11 @@ public class HGridLayout implements HLayout {
 		return numCols;
 	}
 
+	/**
+	 * Sets the number of rows. With 0 rows (the default) the grid is flat and
+	 * keeps adding rows forever. With 1 or more rows, every `cols * rows`
+	 * points start a new layer, `spacingZ` further along the z axis.
+	 */
 	public HGridLayout rows(int numOfRows) {
 		numRows = numOfRows;
 		return this;
@@ -58,117 +134,108 @@ public class HGridLayout implements HLayout {
 		return numRows;
 	}
 
-	public PVector startLoc() {
-		return new PVector(startX, startY, startZ);
-	}
-
-	public HGridLayout startLoc(float x, float y) {
-		startX = x;
-		startY = y;
-		startZ = 0;
-		return this;
-	}
-
-	public HGridLayout startLoc(float x, float y, float z) {
-		startX = x;
-		startY = y;
-		startZ = z;
-		return this;
-	}
-
-	public float startX() {
-		return startX;
-	}
-
-	public HGridLayout startX(float x) {
-		startX = x;
-		return this;
-	}
-
-	public float startY() {
-		return startY;
-	}
-
-	public HGridLayout startY(float y) {
-		startY = y;
-		return this;
-	}
-
-	public float startZ() {
-		return startZ;
-	}
-
-	public HGridLayout startZ(float z) {
-		startZ = z;
-		return this;
-	}
-
-	public PVector spacing() {
-		return new PVector(xSpace, ySpace, zSpace);
-	}
-
+	/**
+	 * Sets the x and y spacing. The z spacing is left as it was.
+	 */
 	public HGridLayout spacing(float xSpacing, float ySpacing) {
-		xSpace = xSpacing;
-		ySpace = ySpacing;
+		spacingX = xSpacing;
+		spacingY = ySpacing;
 		return this;
 	}
 
 	public HGridLayout spacing(float xSpacing, float ySpacing, float zSpacing) {
-		xSpace = xSpacing;
-		ySpace = ySpacing;
-		zSpace = zSpacing;
+		spacingX = xSpacing;
+		spacingY = ySpacing;
+		spacingZ = zSpacing;
+		return this;
+	}
+
+	public PVector spacing() {
+		return new PVector(spacingX, spacingY, spacingZ);
+	}
+
+	public HGridLayout spacingX(float xSpacing) {
+		spacingX = xSpacing;
 		return this;
 	}
 
 	public float spacingX() {
-		return xSpace;
+		return spacingX;
 	}
 
-	public HGridLayout spacingX(float xSpacing) {
-		xSpace = xSpacing;
+	public HGridLayout spacingY(float ySpacing) {
+		spacingY = ySpacing;
 		return this;
 	}
 
 	public float spacingY() {
-		return ySpace;
+		return spacingY;
 	}
 
-	public HGridLayout spacingY(float ySpacing) {
-		ySpace = ySpacing;
+	public HGridLayout spacingZ(float zSpacing) {
+		spacingZ = zSpacing;
 		return this;
 	}
 
 	public float spacingZ() {
-		return zSpace;
+		return spacingZ;
 	}
 
-	public HGridLayout spacingZ(float zSpacing) {
-		zSpace = zSpacing;
-		return this;
-	}
+	// POINTS //
 
 	@Override
 	public PVector getNextPoint() {
-
 		int layer = 0;
-		int row = 0;
+		int row = currentIndex / numCols;
 		int col = currentIndex % numCols;
 
 		if (numRows > 0) {
-			layer = (int) Math.floor( currentIndex / (numCols * numRows) );
-			row = (int) Math.floor(currentIndex / numCols) - (layer * numRows);
-		} else {
-			row = (int) Math.floor(currentIndex / numCols);
+			layer = currentIndex / (numCols * numRows);
+			row -= layer * numRows;
 		}
 
 		++currentIndex;
 
-		if (numRows > 0) {
-			return new PVector(col* xSpace + startX, row* ySpace + startY, layer* zSpace + startZ);
-		} else {
-			return new PVector(col* xSpace + startX, row* ySpace + startY);
-		}
+		return new PVector(
+			col * spacingX + startX,
+			row * spacingY + startY,
+			layer * spacingZ + startZ
+		);
 	}
+
+	@Override
+	public boolean hasPoint() {
+		return true;
+	}
+
+	// EXTRAS //
+
+	@Override
+	public float getRotation() {
+		return 0;
+	}
+
+	@Override
+	public float getRotationX() {
+		return 0;
+	}
+
+	@Override
+	public float getRotationY() {
+		return 0;
+	}
+
+	@Override
+	public float getScale() {
+		return 1;
+	}
+
+	@Override
+	public float getSize() {
+		return 0;
+	}
+
+	// POOL PATTERN //
 
 	@Override
 	public void applyTo(HDrawable target) {

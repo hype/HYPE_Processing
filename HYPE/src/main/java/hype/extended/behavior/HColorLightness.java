@@ -5,18 +5,37 @@ import hype.HBehavior;
 import hype.HDrawable;
 import hype.HDrawable3D;
 import hype.interfaces.HConstants;
+import hype.interfaces.HImageHolder;
+import hype.interfaces.HValue;
 import hype.HMath;
 
 import processing.core.PApplet;
 import processing.core.PImage;
-import processing.core.PVector;
 
-public class HColorLightness extends HBehavior {
+/**
+ * Turns how light an image is at one spot into a number.
+ *
+ *     lightness.run(d.x(), d.y());
+ *     d.scale( lightness.cur() );
+ *
+ * `run(x, y)` reads the pixel at that spot, works out how light it is
+ * (0 to 255) and maps that onto `range()`. It needs no target. Read the
+ * result with `cur()`. `useLightness()` (the default) takes the middle of
+ * the strongest and weakest of red, green and blue; `useBrightness()`
+ * takes the strongest.
+ *
+ * It can be created before `H.init(this)` when given a PImage or nothing.
+ * Giving it a file name loads the image, and that needs `H.init(this)` first.
+ *
+ * The old way still works: give it a `target()` and a `property()` and let
+ * `H.drawStage()` run it; the spot is then the target's location.
+ */
+public class HColorLightness extends HBehavior implements HValue, HImageHolder {
 
 	private HDrawable target;
 	private PImage img;
-	private int light_or_bright = 1;//lightness == 1, brightness == 2
-	private int last_color = -16777216;//default to black
+	private int lightOrBright = 1;//lightness == 1, brightness == 2
+	private int lastColor = -16777216;//default to black
 	private float lightness = 0;
 
 	private float min1, min2, min3;
@@ -25,6 +44,7 @@ public class HColorLightness extends HBehavior {
 	private float curr1, curr2, curr3;
 	private float origw, origh, origd;
 	private int property;
+	private float lastX, lastY;
 
 	public HColorLightness() {
 		property = HConstants.SCALE;
@@ -36,31 +56,33 @@ public class HColorLightness extends HBehavior {
 		image(imgArg);
 	}
 	
+	@Override
 	public HColorLightness image(Object imgArg) {
 		img = H.getImage(imgArg);
 		return this;
 	}
 
+	@Override
 	public PImage image() {
 		return img;
 	}
 
 	public HColorLightness useLightness() {
-		light_or_bright = 1;
+		lightOrBright = 1;
 		return this;
 	}
 
 	public HColorLightness useBrightness() {
-		light_or_bright = 2;
+		lightOrBright = 2;
 		return this;
 	}
 
 	public boolean usesLightness() {
-		return (light_or_bright == 1) ? true : false;
+		return (lightOrBright == 1) ? true : false;
 	}
 
 	public boolean usesBrightness() {
-		return (light_or_bright == 2) ? true : false;
+		return (lightOrBright == 2) ? true : false;
 	}
 	
 	public HColorLightness target(HDrawable d) {
@@ -238,12 +260,34 @@ public class HColorLightness extends HBehavior {
 		return max;
 	}
 	
+	// OLD NAME / still works, same as run() / returns the lightness, 0 to 255
 	public float nextRaw() {
+		run();
+		return lightness;
+	}
 
-		int c = getColor(target.x(), target.y());
+	/**
+	 * Reads the image at the target's location; with no target, at the
+	 * spot last given to `run(x, y)`.
+	 */
+	@Override
+	public void run() {
+		if(target != null) run(target.x(), target.y());
+		else run(lastX, lastY);
+	}
 
-		if (c != last_color) {
-			last_color = c;
+	/**
+	 * Reads the image at `x`, `y` and works out the values. Call this once
+	 * a frame for each object, then read the result with `cur()`.
+	 */
+	public void run(float x, float y) {
+		lastX = x;
+		lastY = y;
+
+		int c = getColor(x, y);
+
+		if (c != lastColor) {
+			lastColor = c;
 
 			if (usesLightness()) {
 				lightness = getLightness(c);
@@ -255,10 +299,24 @@ public class HColorLightness extends HBehavior {
 		curr1 = HMath.map(lightness, 0,255, min1,max1) + rel1;
 		curr2 = HMath.map(lightness, 0,255, min2,max2) + rel2;
 		curr3 = HMath.map(lightness, 0,255, min3,max3) + rel3;
-		
+	}
+
+	/** How light the image was at the last spot read, 0 to 255. */
+	public float lightness() {
 		return lightness;
 	}
-	
+
+	/** The value for the last spot read: the lightness mapped onto `range()`, plus `relativeVal()`. */
+	@Override
+	public float cur()  { return curr1; }
+	@Override
+	public float cur1() { return curr1; }
+	@Override
+	public float cur2() { return curr2; }
+	@Override
+	public float cur3() { return curr3; }
+
+	// OLD NAMES / still work, same as cur(), cur1(), cur2(), cur3()
 	public float curr() {
 		return curr1;
 	}
@@ -279,35 +337,8 @@ public class HColorLightness extends HBehavior {
 	public void runBehavior(PApplet app) {
 		if(target == null) return;
 		
-		nextRaw();
-		float v1 = curr1;
-		float v2 = curr2;
-		float v3 = curr3;
-		
-		switch(property) {
-		case HConstants.WIDTH:		target.width(v1); break;
-		case HConstants.HEIGHT:		target.height(v1); break;
-		case HConstants.SCALE:
-			v1 *= origw;
-			v2 *= origh;
-			v3 *= origd;
-		case HConstants.SIZE:		target.size(new PVector(v1, v2, v3)); break;
-		case HConstants.ALPHA:		target.alpha(Math.round(v1)); break;
-		case HConstants.X:			target.x(v1); break;
-		case HConstants.Y:			target.y(v1); break;
-		case HConstants.Z:			target.z(v1); break;
-		case HConstants.LOCATION:	target.loc(v1, v2, v3); break;
-		case HConstants.ROTATIONX:	target.rotationX(v1); break;
-		case HConstants.ROTATIONY:	target.rotationY(v1); break;
-		case HConstants.ROTATIONZ:	target.rotationZ(v1); break;
-		case HConstants.DROTATIONX:	target.rotateX(v1); break;
-		case HConstants.DROTATIONY:	target.rotateY(v1); break;
-		case HConstants.DROTATIONZ:	target.rotateZ(v1); break;
-		case HConstants.DX:			target.move(v1, 0); break;
-		case HConstants.DY:			target.move(0, v1); break;
-		case HConstants.DLOC:		target.move(v1, v1); break;
-		default: break;
-		}
+		run();
+		writeProperty(target, property, curr1, curr2, curr3, origw, origh, origd);
 	}
 	
 	@Override

@@ -5,26 +5,27 @@ import hype.HBehavior;
 import hype.HDrawable;
 import hype.HDrawable3D;
 import hype.interfaces.HConstants;
+import hype.interfaces.HValue;
 import hype.HMath;
 
 import static processing.core.PApplet.radians;
 
 import processing.core.PApplet;
-import processing.core.PVector;
 
 
 
-public class HNoiseLoop extends HBehavior {
+public class HNoiseLoop extends HBehavior implements HValue {
 	private HDrawable target;
 	private int property, startStep, curStep;
 
 	private float noiseDetailX, noiseDetailY;
+	private float noiseOffsetX, noiseOffsetY;
 	private float radius, stepSize, loopLength, _frameRate;
 
 	private float min1, min2, min3;
 	private float rel1, rel2, rel3;
 	private float max1, max2, max3;
-	private float curr1, curr2, curr3;
+	private float cur1, cur2, cur3;
 	private float map1, map2, map3;
 	private float origw, origh, origd;
 
@@ -32,6 +33,7 @@ public class HNoiseLoop extends HBehavior {
 	private boolean useContrast = false;
 
 	private boolean clockwise = true;
+	private float lastRaw;
 	private float direction = 1.0f;
 
 
@@ -54,10 +56,30 @@ public class HNoiseLoop extends HBehavior {
 		register();
 	}
 
-	/** @deprecated */
+	/**
+	 * Returns a new noise loop with the same settings, at the same step.
+	 * The copy has no target.
+	 */
 	public HNoiseLoop createCopy() {
 		HNoiseLoop copy = new HNoiseLoop();
 		copy.property = property;
+		copy.startStep = startStep;
+		copy.curStep = curStep;
+		copy.noiseDetailX = noiseDetailX;
+		copy.noiseDetailY = noiseDetailY;
+		copy.noiseOffsetX = noiseOffsetX;
+		copy.noiseOffsetY = noiseOffsetY;
+		copy.radius = radius;
+		copy.stepSize = stepSize;
+		copy.loopLength = loopLength;
+		copy._frameRate = _frameRate;
+		copy.min1 = min1; copy.min2 = min2; copy.min3 = min3;
+		copy.rel1 = rel1; copy.rel2 = rel2; copy.rel3 = rel3;
+		copy.max1 = max1; copy.max2 = max2; copy.max3 = max3;
+		copy.contrastAmt = contrastAmt;
+		copy.useContrast = useContrast;
+		copy.clockwise = clockwise;
+		copy.direction = direction;
 		return copy;
 	}
 
@@ -140,6 +162,46 @@ public class HNoiseLoop extends HBehavior {
 	
 	public float noiseDetailY() {
 		return noiseDetailY;
+	}
+
+	/**
+	 * Moves the place the noise is read from. The default is 0.
+	 *
+	 * With no offset the loop is a mirror image of itself, left to right
+	 * and top to bottom, because noise treats a negative position the same
+	 * as a positive one. An offset bigger than `radius() * noiseDetail()`
+	 * moves the whole loop onto positive positions, so it is no longer
+	 * mirrored. The loop still ends exactly where it starts.
+	 *
+	 * Different offsets also give different noise, without changing the
+	 * noise seed.
+	 */
+	public HNoiseLoop noiseOffset(float f) {
+		noiseOffsetX = f;
+		noiseOffsetY = f;
+		return this;
+	}
+
+	public float noiseOffset() {
+		return noiseOffsetX;
+	}
+
+	public HNoiseLoop noiseOffsetX(float f) {
+		noiseOffsetX = f;
+		return this;
+	}
+
+	public float noiseOffsetX() {
+		return noiseOffsetX;
+	}
+
+	public HNoiseLoop noiseOffsetY(float f) {
+		noiseOffsetY = f;
+		return this;
+	}
+
+	public float noiseOffsetY() {
+		return noiseOffsetY;
 	}
 
 	
@@ -336,15 +398,26 @@ public class HNoiseLoop extends HBehavior {
 	}
 
 
-	/*
-		get next raw value
-	*/
+	// OLD NAME / still works, same as run() / returns the raw noise, between 0 and 1
 	public float nextRaw() {
+		run();
+		return lastRaw;
+	}
+
+	/**
+	 * Moves the noise loop on by one step. Call this once a frame, then read
+	 * the value with `cur()`:
+	 *
+	 *     noiseLoop.run();
+	 *     d.y( noiseLoop.cur() );
+	 */
+	@Override
+	public void run() {
 
 		float targetX = (float)Math.cos(radians((startStep + curStep) * stepSize)) * radius;
   		float targetY = (float)Math.sin(radians((startStep + curStep) * stepSize)) * radius;
 
-		float rawVal = H.app().noise(targetX*noiseDetailX, targetY*noiseDetailY);
+		float rawVal = H.app().noise(targetX*noiseDetailX + noiseOffsetX, targetY*noiseDetailY + noiseOffsetY);
 
 		if (useContrast) {
 			rawVal = applyContrast(rawVal);
@@ -354,43 +427,37 @@ public class HNoiseLoop extends HBehavior {
 		map2 = HMath.map(rawVal, 0.0f, 1.0f, min2, max2);
 		map3 = HMath.map(rawVal, 0.0f, 1.0f, min3, max3);
 
-		curr1 = map1 + rel1;
-		curr2 = map2 + rel2;
-		curr3 = map3 + rel3;
+		cur1 = map1 + rel1;
+		cur2 = map2 + rel2;
+		cur3 = map3 + rel3;
 
 		curStep += direction;
 
-		return rawVal;
+		lastRaw = rawVal;
 	}
 
+	/**
+	 * Returns the value for the current step: the noise mapped onto
+	 * `range()`, plus `relativeVal()`.
+	 */
+	@Override
+	public float cur()  { return cur1; }
+	@Override
+	public float cur1() { return cur1; }
+	@Override
+	public float cur2() { return cur2; }
+	@Override
+	public float cur3() { return cur3; }
 
-	public float curr() {
-		return curr1;
-	}
+	public float map1() { return map1;}
+	public float map2() { return map2;}
+	public float map3() { return map3;}
 
-	public float curr1() {
-		return curr1;
-	}
-
-	public float curr2() {
-		return curr2;
-	}
-
-	public float curr3() {
-		return curr3;
-	}
-
-	public float map1() {
-		return map1;
-	}
-
-	public float map2() {
-		return map2;
-	}
-
-	public float map3() {
-		return map3;
-	}
+	// OLD NAMES / still work, same as cur(), cur1(), cur2(), cur3()
+	public float curr()  { return cur();  }
+	public float curr1() { return cur1(); }
+	public float curr2() { return cur2(); }
+	public float curr3() { return cur3(); }
 
 
 	@Override
@@ -407,35 +474,8 @@ public class HNoiseLoop extends HBehavior {
 			}
 		}
 
-		nextRaw();
-		float v1 = curr1;
-		float v2 = curr2;
-		float v3 = curr3;
-
-		switch(property) {
-		case HConstants.WIDTH:		target.width(v1); break;
-		case HConstants.HEIGHT:		target.height(v1); break;
-		case HConstants.SCALE:
-			v1 *= origw;
-			v2 *= origh;
-			v3 *= origd;
-		case HConstants.SIZE: 		target.size(new PVector(v1, v2, v3)); break;
-		case HConstants.ALPHA:		target.alpha(Math.round(v1)); break;
-		case HConstants.X:			target.x(v1); break;
-		case HConstants.Y:			target.y(v1); break;
-		case HConstants.Z:			target.z(v1); break;
-		case HConstants.LOCATION:	target.loc(v1, v2, v3); break;
-		case HConstants.ROTATIONX:	target.rotationX(v1); break;
-		case HConstants.ROTATIONY:	target.rotationY(v1); break;
-		case HConstants.ROTATIONZ:	target.rotationZ(v1); break;
-		case HConstants.DROTATIONX:	target.rotateX(v1); break;
-		case HConstants.DROTATIONY:	target.rotateY(v1); break;
-		case HConstants.DROTATIONZ:	target.rotateZ(v1); break;
-		case HConstants.DX:			target.move(v1, 0); break;
-		case HConstants.DY:			target.move(0, v1); break;
-		case HConstants.DLOC:		target.move(v1, v1); break;
-		default: break;
-		}
+		run();
+		writeProperty(target, property, cur1, cur2, cur3, origw, origh, origd);
 	}
 
 	@Override

@@ -5,10 +5,29 @@ import hype.HDrawable;
 import hype.HDrawable3D;
 import hype.HCallback;
 import hype.interfaces.HConstants;
+import hype.interfaces.HValue;
 import hype.HMath;
 import processing.core.PApplet;
+import processing.core.PVector;
+import java.util.ArrayList;
 
-public class HTween extends HBehavior {
+/**
+ * Moves a value from a start to an end, easing in and optionally springing.
+ *
+ *     if (!t1.isDone()) t1.run();
+ *     d1.loc( t1.cur1(), t1.cur2() ).draw(this.g);
+ *
+ * `run()` moves the tween on by one frame and needs no target. Read the
+ * value with `cur()`, or `cur1()` to `cur3()` when `start()` and `end()`
+ * were given two or three values. A tween stops at its end; ask
+ * `isDone()`, and start it again with `reset()`. With `points()` it moves
+ * on to the next point and never finishes.
+ *
+ * The old way still works: give it a `target()` and a `property()` and let
+ * `H.drawStage()` run it. That way has no `points()`, and it writes its
+ * second value to HEIGHT where the other behaviors write the first.
+ */
+public class HTween extends HBehavior implements HValue {
 	private HDrawable target;
 	private HCallback callback;
 	private float s1, s2, s3;
@@ -17,6 +36,9 @@ public class HTween extends HBehavior {
 	private float origw, origh, origd;
 	private float raw, dRaw, spring, ease;
 	private int property;
+	private ArrayList<float[]> _waypoints;
+	private int _waypointIdx;
+	private boolean _done;
 
 	public HTween() {
 		ease = 1;
@@ -141,6 +163,8 @@ public class HTween extends HBehavior {
 		return property;
 	}
 
+	// OLD NAME / still works / moves the tween one frame and returns how far along it is, 0 to 1
+	// run() is the new name; it also stops at the end and handles points()
 	public float nextRaw() {
 		raw += (dRaw) = (dRaw * spring + (1 - raw) * ease);
 		float c = HMath.round512(raw);
@@ -150,6 +174,7 @@ public class HTween extends HBehavior {
 		return c;
 	}
 
+	// OLD NAMES / still work, same as cur(), cur1(), cur2(), cur3()
 	public float curr() {
 		return curr1;
 	}
@@ -165,6 +190,67 @@ public class HTween extends HBehavior {
 	public float curr3() {
 		return curr3;
 	}
+
+	// Pass a list of PVectors to cycle through automatically.
+	// Pairs with run() + cur1()/cur2() for standalone use.
+	public HTween points(PVector... pts) {
+		_waypoints = new ArrayList<float[]>();
+		for (PVector p : pts) {
+			_waypoints.add(new float[]{ p.x, p.y, p.z });
+		}
+		if (_waypoints.size() >= 2) {
+			float[] from = _waypoints.get(0);
+			float[] to   = _waypoints.get(1);
+			start(from[0], from[1], from[2]);
+			end(to[0], to[1], to[2]);
+			_waypointIdx = 0;
+		}
+		return this;
+	}
+
+	/**
+	 * Moves the tween on by one frame. Call this once a frame, then read
+	 * the value with `cur()`.
+	 *
+	 * With `points()` it cycles through the points for ever. Without, it
+	 * stops at the end value; check `isDone()`.
+	 */
+	@Override
+	public void run() {
+		if (_done) return;
+		float c = nextRaw();
+		if (c == 1 && HMath.round512(dRaw) == 0) {
+			if (_waypoints != null && _waypoints.size() > 1) {
+				raw = dRaw = 0;
+				_waypointIdx       = (_waypointIdx + 1) % _waypoints.size();
+				int nextIdx        = (_waypointIdx + 1) % _waypoints.size();
+				float[] from       = _waypoints.get(_waypointIdx);
+				float[] to         = _waypoints.get(nextIdx);
+				start(from[0], from[1], from[2]);
+				end(to[0], to[1], to[2]);
+			} else {
+				_done = true;
+			}
+			callback.run(this);
+		}
+	}
+
+	public boolean isDone() { return _done; }
+
+	public HTween reset() {
+		raw = dRaw = 0;
+		_done = false;
+		return this;
+	}
+
+	@Override
+	public float cur()  { return curr1; }
+	@Override
+	public float cur1() { return curr1; }
+	@Override
+	public float cur2() { return curr2; }
+	@Override
+	public float cur3() { return curr3; }
 
 	@Override
 	public void runBehavior(PApplet app) {

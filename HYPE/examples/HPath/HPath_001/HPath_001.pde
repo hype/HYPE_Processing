@@ -7,7 +7,7 @@ color clrBg  = #242424;
 
 // **************************************************
 
-HPath d1, d2, d3, d4, d5, d6, d7, d8, d9; // declare an HPath object
+HPath d1, d2, d3, d4, d5, d6, d7, d8, d9;   // declare nine HPath objects
 
 // **************************************************
 
@@ -17,28 +17,28 @@ void settings() {
 }
 
 void setup() {
-	H.init(this);         // initialize HYPE library
+	H.init(this);                           // initialize HYPE library
 	background(clrBg);
 
-	w = stageW/2;         // move the origin (0,0) to the center of the stage / x
-	h = stageH/2;         // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;                           // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;                           // move the origin (0,0) to the center of the stage / y
 
-// ************************************************** / ROW 1
+// ************************************************** ROW 1
 
 	// notice that calling HPath() with no argument will NOT CLOSE the path
 
-	d1 = new HPath();     // create an HPath object
+	d1 = new HPath();                       // create an HPath object
 	d1
 		.vertex(0,0)
 		.vertex(200,0)
 		.vertex(200,200)
 		.vertex(0,200)
 	;
-	d1.strokeWeight(4);	  // set the stroke weight
-	d1.stroke(#FF9900);   // set the stroke color
-	d1.fill(#111111);     // set the fill color
-	d1.anchor(100,100);   // set the anchor point
-	d1.loc(w-275, h-275); // set the location (x,y) of the object
+	d1.strokeWeight(4);                     // set the stroke weight
+	d1.stroke(#FF9900);                     // set the stroke color
+	d1.fill(#111111);                       // set the fill color
+	d1.anchor(100,100);                     // set the anchor point
+	d1.loc(w-275, h-275);                   // set the location (x,y) of the object
 
 	d2 = new HPath();
 	d2
@@ -62,19 +62,19 @@ void setup() {
 	;
 	d3.strokeWeight(4).stroke(#FF3300).fill(#111111).anchor(100,100).loc(w+275, h-275);
 
-// ************************************************** / ROW 2
+// ************************************************** ROW 2
 
 	// this row is a copy of the first row, but with the path closed / by using new HPath(POLYGON) or new HPath().mode(POLYGON)
 
-	d4 = (HPath) d1.createCopy().mode(POLYGON).loc(w-275, h);
-	d5 = (HPath) d2.createCopy().mode(POLYGON).loc(w, h);
-	d6 = (HPath) d3.createCopy().mode(POLYGON).loc(w+275, h);
+	d4 = d1.createCopy().mode(POLYGON).loc(w-275, h);
+	d5 = d2.createCopy().mode(POLYGON).loc(w, h);
+	d6 = d3.createCopy().mode(POLYGON).loc(w+275, h);
 
-// ************************************************** / ROW 3
+// ************************************************** ROW 3
 
 	d7 = new HPath(POLYGON);
 	d7
-		.vertex( 75, 100,   0, 0) // need bezier curves ? / vertex(handleX, handleY, x, y)
+		.vertex( 75, 100,   0, 0)           // need bezier curves ? / vertex(handleX, handleY, x, y)
 		.vertex(200, 0)
 		.vertex(200, 200)
 		.vertex(0, 200)
@@ -90,14 +90,14 @@ void setup() {
 	;
 	d8.drawsHandles(true).strokeWeight(4).stroke(#FF6600).fill(#111111).anchor(100,100).loc(w, h+275);
 
-	d9 = (HPath) d3.createCopy().mode(POINTS).stroke(#FFFFFF).loc(w+275, h+275);
+	d9 = d3.createCopy().mode(POINTS).stroke(#FFFFFF).loc(w+275, h+275);
 
 }
 
 void draw() {
 	background(clrBg);
 
-	d1.draw(this.g); // object.draw(where to draw) / this.g = processing stage
+	d1.draw(this.g);                        // object.draw(where to draw) / this.g = processing stage
 	d2.draw(this.g);
 	d3.draw(this.g);
 
@@ -129,7 +129,7 @@ void visualizeHelper() {
 	ellipse(d5.x(), d5.y(), 6, 6);
 	ellipse(d6.x(), d6.y(), 6, 6);
 
-	ellipse(d7.x(), d8.y(), 6, 6);
+	ellipse(d7.x(), d7.y(), 6, 6);
 	ellipse(d8.x(), d8.y(), 6, 6);
 	ellipse(d9.x(), d9.y(), 6, 6);
 

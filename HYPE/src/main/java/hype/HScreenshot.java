@@ -17,6 +17,7 @@
 package hype;
 
 import processing.core.PApplet;
+import processing.core.PGraphics;
 
 public class HScreenshot {
 	private String filepath;
@@ -28,6 +29,7 @@ public class HScreenshot {
 	private int counter;
 	private boolean isRecording;
 	private boolean exit;
+	private PGraphics graphics;
 
 	public HScreenshot() {
 		filepath = "output/";
@@ -113,6 +115,19 @@ public class HScreenshot {
 		return fileformat;
 	}
 
+	/**
+	 * Saves this buffer (for example `canvas.graphics()`) and not the stage.
+	 * A buffer keeps its transparency in a PNG. Pass null to save the stage again.
+	 */
+	public HScreenshot graphics(PGraphics g) {
+		graphics = g;
+		return this;
+	}
+
+	public PGraphics graphics() {
+		return graphics;
+	}
+
 	public void run() {
 		++counter;
 		isRecording = false;
@@ -128,7 +143,10 @@ public class HScreenshot {
 			if (suffix>=100  && suffix<1000)  strNumericAppend = "00";
 			if (suffix>=1000 && suffix<10000) strNumericAppend = "0";
 
-			H.app().saveFrame(filepath + filename + strNumericAppend + suffix + fileformat);
+			String path = filepath + filename + strNumericAppend + suffix + fileformat;
+
+			if (graphics == null) H.app().saveFrame(path);
+			else graphics.save( H.app().savePath(path) );
 		}
 	}
 }

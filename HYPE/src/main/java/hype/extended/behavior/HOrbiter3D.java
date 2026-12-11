@@ -16,13 +16,28 @@ package hype.extended.behavior;
 
 import hype.HBehavior;
 import hype.HDrawable;
+import hype.interfaces.HPosition;
 import processing.core.PApplet;
 import processing.core.PVector;
 import static processing.core.PApplet.cos;
 import static processing.core.PApplet.radians;
 import static processing.core.PApplet.sin;
 
-public class HOrbiter3D extends HBehavior {
+/**
+ * A point that travels over the surface of a sphere.
+ *
+ *     orb.run();
+ *     d1.loc( orb.x(), orb.y(), orb.z() ).draw(this.g);
+ *
+ * `run()` moves the point on by `ySpeed()` and `zSpeed()` and needs no
+ * target. Read where it is with `x()`, `y()`, `z()`. `getNextPoint()` only
+ * looks: it returns where the next `run()` will put the point, without
+ * moving it. Give it a `parent()` and it orbits that orbiter's point.
+ *
+ * The old way still works: give it a `target()` and let `H.drawStage()`
+ * run it.
+ */
+public class HOrbiter3D extends HBehavior implements HPosition {
 
 	private HDrawable target;
 
@@ -65,14 +80,17 @@ public class HOrbiter3D extends HBehavior {
 		return target;
 	}
 
+	@Override
 	public float x() {
 		return targetX;
 	}
 
+	@Override
 	public float y() {
 		return targetY;
 	}
 
+	@Override
 	public float z() {
 		return targetZ;
 	}
@@ -180,6 +198,8 @@ public class HOrbiter3D extends HBehavior {
 		return nextPoint;
 	}
 
+	/** Moves the point on by one frame. Call this once a frame, then read it with `x()`, `y()`, `z()`. */
+	@Override
 	public void run() {
 
 		if (orbit != null) {

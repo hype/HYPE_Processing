@@ -437,6 +437,11 @@ public class HMath implements HConstants {
 		return randomInt(-2147483648,2147483647);
 	}
 
+	/**
+	 * Seeds the random numbers for a moment, so the next random pick is
+	 * always the same for the same seed. Call `removeTempSeed()` straight
+	 * afterwards to carry on with the sketch's own random numbers.
+	 */
 	public static void tempSeed(long seed) {
 		if(!usingTempSeed) {
 			resetSeedValue = randomInt32();
@@ -446,7 +451,9 @@ public class HMath implements HConstants {
 	}
 
 	public static void removeTempSeed() {
+		if(!usingTempSeed) return;
 		H.app().randomSeed(resetSeedValue);
+		usingTempSeed = false;
 	}
 
 

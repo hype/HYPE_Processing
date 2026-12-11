@@ -7,7 +7,7 @@ color clrBg  = #242424;
 
 // **************************************************
 
-HIcosahedron d1;             // declare an HIcosahedron object
+HIcosahedron d1;                                       // declare an HIcosahedron object
 
 // **************************************************
 
@@ -17,25 +17,25 @@ void settings() {
 }
 
 void setup() {
-	H.init(this);            // initialize HYPE library
+	H.init(this);                                      // initialize HYPE library
 	background(clrBg);
 
-	w = stageW/2;            // move the origin (0,0) to the center of the stage / x
-	h = stageH/2;            // move the origin (0,0) to the center of the stage / y
+	w = stageW/2;                                      // move the origin (0,0) to the center of the stage / x
+	h = stageH/2;                                      // move the origin (0,0) to the center of the stage / y
 
-	d1 = new HIcosahedron(); // create an HIcosahedron object
-	d1.size(200); 	         // set the size of the object
-	d1.stroke(#000000);      // set the stroke color
-	d1.fill(#FFFFFF);        // set the fill color
-	d1.loc(w, h);            // set the location (x,y) of the object
+	d1 = new HIcosahedron();                           // create an HIcosahedron object
+	d1.size(200);                                      // set the size of the object
+	d1.stroke(#000000);                                // set the stroke color
+	d1.fill(#FFFFFF);                                  // set the fill color
+	d1.loc(w, h);                                      // set the location (x,y) of the object
 }
 
 void draw() {
 	background(clrBg);
 
 	lights();
-	d1.rotationY( map(mouseX, 0, stageW, -180, 180) );    // rotate the object on the Y axis
-	d1.draw(this.g);         // object.draw(where to draw) / this.g = processing stage
+	d1.rotationY( map(mouseX, 0, stageW, -180, 180) ); // rotate the object on the Y axis
+	d1.draw(this.g);                                   // object.draw(where to draw) / this.g = processing stage
 
 	visualizeHelper();
 }

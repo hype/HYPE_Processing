@@ -16,12 +16,12 @@ HEllipse d1, d2, d3;
 HEllipse d4, d5, d6;
 HEllipse d7, d8, d9;
 
+// **************************************************
+
 void settings() {
 	size(stageW, stageH, P3D);
 	// fullScreen();
 }
-
-// **************************************************
 
 void setup() {
 	H.init(this);
@@ -31,15 +31,15 @@ void setup() {
 	h = stageH/2;
 	m = stageW/4;
 
-	r1 = new HRotate().speed(1.0);
-	r2 = new HRotate().speed(1.0);
-	r3 = new HRotate().speed(1.0);
-	r4 = new HRotate().speed(1.0);
-	r5 = new HRotate().speed(1.0);
-	r6 = new HRotate().speed(1.0);
-	r7 = new HRotate().speed(1.0);
-	r8 = new HRotate().speed(1.0);
-	r9 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
+	r2 = new HRotate().speedZ(1.0);
+	r3 = new HRotate().speedZ(1.0);
+	r4 = new HRotate().speedZ(1.0);
+	r5 = new HRotate().speedZ(1.0);
+	r6 = new HRotate().speedZ(1.0);
+	r7 = new HRotate().speedZ(1.0);
+	r8 = new HRotate().speedZ(1.0);
+	r9 = new HRotate().speedZ(1.0);
 
 	//   anchorAt() will take any combination of the following constants:
 	// - H.LEFT
@@ -153,8 +153,8 @@ void visualizeHelper() {
 	strokeWeight(1);
 	stroke(#666666);
 	noFill();
-	line(0, stageH/2, stageW, stageH/2);
-	line(stageW/2, 0, stageW/2, stageH);
+	line(0, h, stageW, h);
+	line(w, 0, w, stageH);
 
 	// keep track of the FPS in the title bar
 

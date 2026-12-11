@@ -29,15 +29,15 @@ void setup() {
 
 	// JPG textures
 
-	d1 = (HSprite) new HSprite().texture(pathToData + "tex1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-mX, h-mY);
-	d2 = (HSprite) new HSprite().texture(pathToData + "tex2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w,    h-mY);
-	d3 = (HSprite) new HSprite().texture(pathToData + "tex3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+mX, h-mY);
+	d1 = new HSprite().texture(pathToData + "tex1.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w-mX, h-mY);
+	d2 = new HSprite().texture(pathToData + "tex2.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w,    h-mY);
+	d3 = new HSprite().texture(pathToData + "tex3.jpg").size(spriteSize).anchorAt(H.CENTER).loc(w+mX, h-mY);
 
 	// PNG textures / being the ideal texture to map to HSprite / nothing but transparency love
 
-	d4 = (HSprite) new HSprite().texture(pathToData + "tex1.png").size(spriteSize).anchorAt(H.CENTER).loc(w-mX, h+mY);
-	d5 = (HSprite) new HSprite().texture(pathToData + "tex2.png").size(spriteSize).anchorAt(H.CENTER).loc(w,    h+mY);
-	d6 = (HSprite) new HSprite().texture(pathToData + "tex3.png").size(spriteSize).anchorAt(H.CENTER).loc(w+mX, h+mY);
+	d4 = new HSprite().texture(pathToData + "tex1.png").size(spriteSize).anchorAt(H.CENTER).loc(w-mX, h+mY);
+	d5 = new HSprite().texture(pathToData + "tex2.png").size(spriteSize).anchorAt(H.CENTER).loc(w,    h+mY);
+	d6 = new HSprite().texture(pathToData + "tex3.png").size(spriteSize).anchorAt(H.CENTER).loc(w+mX, h+mY);
 }
 
 void draw() {
@@ -62,7 +62,7 @@ void visualizeHelper() {
 
 	strokeWeight(2);
 	stroke(#0095a8);
-	fill(#333333); 
+	fill(#333333);
 	ellipse(d1.x(), d1.y(), 6, 6);
 	ellipse(d2.x(), d2.y(), 6, 6);
 	ellipse(d3.x(), d3.y(), 6, 6);

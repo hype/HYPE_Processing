@@ -32,6 +32,9 @@ public class H implements HConstants {
 	private static PGraphics graphicsContext;
 	private static boolean uses3D;
 
+	// behaviors created before H.init(), waiting to be registered / see HBehavior.register()
+	private static java.util.ArrayList<HBehavior> behaviorsWaiting = new java.util.ArrayList<HBehavior>();
+
 	private H() {
 		//singleton pattern, prevents instantiation
 	}
@@ -46,8 +49,14 @@ public class H implements HConstants {
 		// Initialize this class' objects
 		if(stage == null)
 			stage = new HStage(app);
-		if(behaviors == null)
+		if(behaviors == null) {
 			behaviors = new HBehaviorRegistry();
+
+			// register the behaviors that were created before this call, in the order created
+			for(int i=0; i<behaviorsWaiting.size(); ++i)
+				behaviors.register(behaviorsWaiting.get(i));
+			behaviorsWaiting.clear();
+		}
 		if(mouse == null)
 			mouse = new HMouse(app);
 
@@ -71,6 +80,14 @@ public class H implements HConstants {
 	
 	public static HBehaviorRegistry behaviors() {
 		return behaviors;
+	}
+
+	static void registerLater(HBehavior b) {
+		if(!behaviorsWaiting.contains(b)) behaviorsWaiting.add(b);
+	}
+
+	static void forgetLater(HBehavior b) {
+		behaviorsWaiting.remove(b);
 	}
 
 	public static HMouse mouse() {

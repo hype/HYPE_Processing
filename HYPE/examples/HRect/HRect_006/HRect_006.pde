@@ -26,66 +26,57 @@ void setup() {
 	h = stageH/2;
 	m = stageW/4;
 
-	r1 = new HRotate().speed(1.0);
+	r1 = new HRotate().speedZ(1.0);
 	d1 = new HRect(100);
-	d1.rounding(5).noStroke().fill(#FF3300).loc(0,0);
+	d1.rounding(5).noStroke().fill(#FF3300).loc(w-m, h);
 
-	r2 = new HRotate().speed(1.0);
+	r2 = new HRotate().speedZ(1.0);
 	d2 = new HRect(100);
-	d2.rounding(5).noStroke().fill(#FF6600).anchorAt(H.CENTER).loc(0,0);
+	d2.rounding(5).noStroke().fill(#FF6600).anchorAt(H.CENTER).loc(w, h);
 
-	r3 = new HRotate().speed(1.0);
+	r3 = new HRotate().speedZ(1.0);
 	d3 = new HRect(100);
-	d3.rounding(5).noStroke().fill(#FF9900).anchor(50, 25).loc(0,0); // anchor(x, y) / move the anchor points to a specific location
+	d3.rounding(5).noStroke().fill(#FF9900).anchor(50, 25).loc(w+m, h); // anchor(x, y) / move the anchor points to a specific location
 }
 
 void draw() {
 	background(clrBg);
-	visualizeHelper();
+
+	// every rect turns around its own anchor point / top left, center, and (50, 25)
 
 	r1.run();
-	push();
-		translate( w-m, h );
-		rotate( r1.curRad() );
-		d1.draw(this.g);
-	pop();
+	d1.rotation( r1.cur() ).draw(this.g);
 
 	r2.run();
-	push();
-		translate( w, h );
-		rotate( r2.curRad() );
-		d2.draw(this.g);
-	pop();
+	d2.rotation( r2.cur() ).draw(this.g);
 
 	r3.run();
-	push();
-		translate( w+m, h );
-		rotate( r3.curRad() );
-		d3.draw(this.g);
-	pop();
+	d3.rotation( r3.cur() ).draw(this.g);
+
+	visualizeHelper();
 }
 
 // **************************************************
 
 void visualizeHelper() {
-	
+
 	// visualize the x,y anchor point of the object
 
 	strokeWeight(2);
 	stroke(#0095a8);
 	fill(#333333);
 
-	ellipse( w-m, h, 6, 6);
-	ellipse( w,     h, 6, 6);
-	ellipse( w+m, h, 6, 6);
+	ellipse(d1.x(), d1.y(), 6, 6);
+	ellipse(d2.x(), d2.y(), 6, 6);
+	ellipse(d3.x(), d3.y(), 6, 6);
 
 	// visualize the center of the stage
 
 	strokeWeight(1);
 	stroke(#666666);
 	noFill();
-	line(0, stageH/2, stageW, stageH/2);
-	line(stageW/2, 0, stageW/2, stageH);
+	line(0, h, stageW, h);
+	line(w, 0, w, stageH);
 
 	// keep track of the FPS in the title bar
 
