@@ -1,0 +1,16 @@
+html,body{margin:0;height:100%;overflow:hidden;background:var(--background);font:10px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+#rail{position:fixed;right:0;top:0;height:100%;box-sizing:border-box;background:var(--menuBackground);padding:6px 0;z-index:3;display:flex;flex-direction:column;justify-content:center}
+#rail nav{display:flex;flex-direction:column}
+#rail nav a{padding:0 0 0 var(--menuPaddingLeft);color:var(--menuText);cursor:pointer;white-space:nowrap}
+#rail nav a:hover{color:var(--menuTextHover)}
+#rail nav a.on{background:var(--menuActiveBackground);color:var(--menuActiveText)}
+#about{padding:0 var(--menuPaddingLeft);color:var(--aboutText)}
+#about h1{margin:0 0 14px;font-weight:normal;color:var(--aboutTitle)}
+#about p{margin:0 0 12px}
+#about hr{width:36px;height:1px;margin:0 0 12px;border:0;background:var(--aboutText);opacity:.35}
+#about a{color:var(--aboutLink);text-decoration:none}
+#about a:hover{text-decoration:underline}
+#box{position:fixed;left:0;top:0;width:100%;height:100%;background:var(--viewerBackground);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out}
+#box img{max-width:86vw;max-height:86vh;display:block}
+#box p{color:var(--viewerCaption);margin:14px 0 0}
