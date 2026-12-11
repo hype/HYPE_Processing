@@ -18,6 +18,7 @@
 //              blankSquares          every image square picks one of these at random and shows it until its image has loaded; empty cells keep theirs
 //              titleBackground / titleText / titleCount     title squares: square, set name, "examples 8"
 //              aboutTitle / aboutText / aboutLink           the about block: the big word, its text and rules, its links
+//              aboutMeta / aboutDownload / aboutDownloadHover   the about block: the version and testing lines, the "Download HYPE.zip" link and its hover
 //              menuBackground / menuText / menuTextHover    the menu on the right
 //              menuActiveBackground / menuActiveText        the current name in the menu
 //              viewerBackground / viewerCaption             an opened image
@@ -36,7 +37,7 @@ window.SITE = {
       "-",
       "HYPE_processing, is a collection of classes that performs heavy lifting tasks while using a minimal amount of code writing.",
       "-",
-      "<span class=\"meta\">v2.1.0 / updated Dec 11, 2026<br>Tested: Processing 4.5.2<br>Linux, macOS and Windows<br>No dependencies<br><br><a href=\"https://github.com/hype/HYPE_Processing/releases/latest/download/HYPE.zip\">Download HYPE.zip</a></span>",
+      "<span class=\"meta\">v2.1.0 / updated Dec 11, 2026<br>Tested: Processing 4.5.2<br>Linux, macOS and Windows<br>No dependencies<br><br><a class=\"download\" href=\"https://github.com/hype/HYPE_Processing/releases/latest/download/HYPE.zip\">Download HYPE.zip</a></span>",
       "-"
     ],
     "typeface": "\"Droid Serif\", Georgia, \"Times New Roman\", serif",
@@ -60,6 +61,9 @@ window.SITE = {
     "aboutTitle": "#FF3300",
     "aboutText": "#FFFFFF",
     "aboutLink": "#FFFFFF",
+    "aboutMeta": "#999999",
+    "aboutDownload": "#FF3300",
+    "aboutDownloadHover": "#80C41C",
     "menuBackground": "#111111",
     "menuText": "#999999",
     "menuTextHover": "#FFFFFF",

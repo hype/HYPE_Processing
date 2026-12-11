@@ -10,7 +10,9 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 #about p{margin:0 0 12px}
 #about hr{width:36px;height:1px;margin:0 0 12px;border:0;background:var(--aboutText);opacity:.35}
 #about a{color:var(--aboutLink);text-decoration:none}
-#about .meta{display:block;font:11px/14px Helvetica,Arial,sans-serif}
+#about .meta{display:block;font:11px/14px Helvetica,Arial,sans-serif;color:var(--aboutMeta)}
+#about .meta a.download{color:var(--aboutDownload)}
+#about .meta a.download:hover{color:var(--aboutDownloadHover)}
 #about a:hover{text-decoration:underline}
 #box{position:fixed;left:0;top:0;width:100%;height:100%;background:var(--viewerBackground);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out}
 #box img{max-width:86vw;max-height:86vh;display:block}
