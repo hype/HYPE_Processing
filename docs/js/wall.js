@@ -178,7 +178,8 @@ function draw() {
 const hit = (px, py) => !DEBUG && shown.find(s => px >= s.x0 && py >= s.y0 && px < s.x0 + s.w && py < s.y0 + s.h);
 
 addEventListener('resize', resize);
-addEventListener('wheel', e => { e.preventDefault(); if (box.style.display !== 'flex') { ty += (e.deltaMode === 1 ? 32 : 1) * e.deltaY; pin = -1; } }, { passive: false });
+addEventListener('wheel', e => { if (rail.contains(e.target) && rail.scrollHeight > rail.clientHeight) return;   // a window too short for the whole menu: the wheel scrolls the menu
+  e.preventDefault(); if (box.style.display !== 'flex') { ty += (e.deltaMode === 1 ? 32 : 1) * e.deltaY; pin = -1; } }, { passive: false });
 addEventListener('keydown', e => {
   const d = { ArrowDown: 1, ArrowUp: -1, PageDown: 7, PageUp: -7, ' ': 7 }[e.key];
   if (e.key === 'Escape') box.style.display = 'none'; else if (d) { ty += d * 110; pin = -1; }

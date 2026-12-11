@@ -94,6 +94,18 @@ javadoc -d reference -sourcepath src/main/java -subpackages hype \
 
 Delete the old `reference` folder first, so pages for removed classes do not linger.
 
+#### Publish a Release
+Processing's Contribution Manager reads `HYPE.txt` and `HYPE.zip` from the latest GitHub release, so every release needs all three files below, with exactly these names. Before tagging, raise `version` in `HYPE/library.properties` by one and set `prettyVersion` (building with ANT: `library.version` and `library.prettyVersion` in `build.properties`), and update the version and date on the website (`docs/js/content.js`).
+
+Run from the repository root, with the release tag (e.g. `v2.1.0`):
+
+```
+git archive --format=zip -9 --prefix=HYPE/ --add-file=LICENSE.txt v2.1.0:HYPE -o HYPE.zip
+cp HYPE.zip HYPE.pdex
+git show v2.1.0:HYPE/library.properties > HYPE.txt
+gh release upload v2.1.0 HYPE.zip HYPE.pdex HYPE.txt --clobber
+```
+
 ### Documentation
 The reference ships with the library: open `HYPE/reference/index.html` in a browser.
 

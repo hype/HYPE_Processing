@@ -32,9 +32,11 @@ window.SITE = {
     "title": "Hype",
     "lines": [
       "-",
-      "github.com / HYPE",
+      "<a href=\"https://github.com/hype/HYPE_Processing\">github.com / HYPE</a>",
       "-",
       "HYPE_processing, is a collection of classes that performs heavy lifting tasks while using a minimal amount of code writing.",
+      "-",
+      "<span class=\"meta\">v2.1.0 / updated Dec 11, 2026<br>Tested: Processing 4.5.2<br>Linux, macOS and Windows<br>No dependencies<br><br><a href=\"https://github.com/hype/HYPE_Processing/releases/latest/download/HYPE.zip\">Download HYPE.zip</a></span>",
       "-"
     ],
     "typeface": "\"Droid Serif\", Georgia, \"Times New Roman\", serif",
