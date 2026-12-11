@@ -43,7 +43,9 @@ The old way, registering behaviors and calling `H.drawStage()`, still works. See
 
 ### Install to Processing Sketchbook
 
-Download HYPE from https://github.com/hype/HYPE_Processing and copy the `HYPE` folder into the `libraries` folder of your Processing sketchbook. You will need to create this `libraries` folder if it does not exist.
+The easiest way: download `HYPE.zip` from the [latest release](https://github.com/hype/HYPE_Processing/releases/latest) and unzip it into the `libraries` folder of your Processing sketchbook.
+
+Or download HYPE from https://github.com/hype/HYPE_Processing and copy the `HYPE` folder into the `libraries` folder of your Processing sketchbook. You will need to create this `libraries` folder if it does not exist.
 
 To find (and change) the Processing sketchbook location on your computer, open the Preferences window from the Processing application (PDE) and look for the "Sketchbook location" item at the top.
 
