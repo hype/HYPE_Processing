@@ -1,4 +1,65 @@
-### HYPE_Processing v2.1.0 (UNRELEASED)
+### HYPE_Processing v2.1.0 (December 11, 2026)
+
+#### Behaviors without `H.drawStage()`
+- Every behavior can now be run by hand: call `run()` once a frame, then read the result. The old way (register it, let `H.drawStage()` run it) still works.
+- new interfaces:
+	- `HRunnable` _`run()`; every HBehavior now implements it_
+	- `HValue` _`cur()`, `cur1()`, `cur2()`, `cur3()`; implemented by HOscillator, HNoiseLoop, HTween, HColorLightness, HProximity_
+	- `HPosition` _`x()`, `y()`, `z()`; implemented by HOrbiter, HOrbiter3D, HFollow, HVelocity_
+- new HTrigger method: `fired()` _(used by HTimer and HRandomTrigger)_
+- new HTween and HTimer methods: `isDone()` & `reset()`
+- new HTween method: `points(PVector...)` _(tweens through a list of points)_
+- new HMouse method: `update()` _(keeps the mouse current for sketches that never call `H.drawStage()`)_
+- behaviors created before `H.init(this)` are now registered when `H.init(this)` runs, in the order they were created
+- bugfix: a behavior that removed itself while running (a finished tween, a timer on its last cycle) could make the registry skip the next behavior
+
+#### Layouts
+- HLayout now covers the full interface:
+	- `getNextPoint()`, `hasPoint()`
+	- `currentIndex()`, `resetIndex()`
+	- `startLoc()`, `startX()`, `startY()`, `startZ()`
+	- `getRotation()`, `getRotationX()`, `getRotationY()`, `getScale()`, `getSize()` _(describe the point handed out last)_
+- all layouts (HGridLayout, HHexLayout, HCircleLayout, HPolarLayout, HShapeLayout, HSphereLayout, HPackingLayout) implement it
+- new HCircleLayout methods: `noiseAmount()` & `noiseStep()`
+- new HPolarLayout methods: `angleStepDeg()` & `noScale()`
+- new HPackingLayout method: `size(w, h)`; `reset()` now packs a new set of circles and is chainable
+- new HShapeLayout method: `refresh()`
+- HSphereLayout reworked: UV, fibonacci spiral and proportional modes, `rotateTarget()`, `ignoresPoles()`
+
+#### Colorists
+- HColorist now includes `getColor(x, y, baseColor)` and `createCopy()`, so a sketch can ask for a color and apply it itself
+- HColorField: color points can be read, edited and removed (`point()`, `removePoint()`, `clearPoints()`, `numPoints()`); new `maxDistance()`
+- new HColorPool methods: `clear()` & `colors()`
+- HColorTransform: `perc()` now takes floats; new `createMerged()`
+- new HGroupColorPool methods: `currentIndex()` & `currentPool()`
+
+#### Drawables
+- chainable setters now return their own class (HRect, HEllipse, HShape, HPath, HImage, HText, HGroup, HCanvas, HBox, HSphere, HCylinder, HIcosahedron, HSprite), so chains need no casts
+- HShape: SVGs draw at the right size and keep their colors in P2D and P3D; new `randomColors(HColorist)`
+- new HPath method: `vertexColors(HColorist)` _(P3D only)_
+- new HCanvas method: `clearDepth(boolean)` _(for 3D canvases with `autoClear(false)`)_
+- HCanvas: faded pixels no longer leave pale fringes
+- new HScreenshot method: `graphics(PGraphics)` _(saves a buffer, e.g. `canvas.graphics()`, with its transparency)_
+
+#### Other behaviors
+- new HAttractor methods: `run()`, `removeTarget()`, `resetOrigin()`, `numTargets()`, `numForces()`; forces are chainable
+- HMagneticField: `getRotationDeg(x, y)` and `getForce(x, y)` work with no target; new `clearPoles()` & `numPoles()`
+- new HParticles methods: `removeParticle()` & `numParticles()`
+- new HNoiseLoop methods: `noiseOffset()`, `noiseOffsetX()`, `noiseOffsetY()`
+- new HOscillator methods: `offset()`, `clips()`, `clippingMin()`, `clippingMax()`
+- new HRotate methods: `cur()`, `curX()`, `curY()`, `curZ()`
+
+#### Breaking changes
+- `HOscillator.run()` now returns `void`; read the value with `cur()`
+- custom HLayout or HColorist classes must implement the new interface methods
+
+#### Project
+- examples reworked: 285 sketches in 42 folders, one folder per class plus `basics`
+- old drawStage examples removed (still in git history)
+- reference javadoc regenerated
+- new project website in `docs/`
+
+#### New and updated classes
 - New HParticles behavior
 - New HSphereLayout class
 - New HScreenshot class
