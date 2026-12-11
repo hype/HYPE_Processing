@@ -4,7 +4,7 @@
  * If you find any issues or make anything cool with this, let me know on twitter at @Garth_D
  * 
  * HYPE_Processing
- * http://www.hypeframework.org/ & https://github.com/hype/HYPE_Processing
+ * https://www.hypeframework.io/ & https://github.com/hype/HYPE_Processing
  * 
  * Copyright (c) 2013-2016 Joshua Davis
  * 

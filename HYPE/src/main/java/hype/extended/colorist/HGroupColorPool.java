@@ -2,7 +2,7 @@
  * HGroupColorPool - class for HYPE by GD / @Garth_D
  *
  * HYPE_Processing
- * http://www.hypeframework.org/ & https://github.com/hype/HYPE_Processing
+ * https://www.hypeframework.io/ & https://github.com/hype/HYPE_Processing
  *
  * Copyright (c) 2013-2016 Joshua Davis
  *

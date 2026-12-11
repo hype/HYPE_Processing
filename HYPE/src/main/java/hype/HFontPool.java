@@ -4,7 +4,7 @@
  * Helper class for HYPE framework - creates a pool of fonts 
  *
  * HYPE_Processing
- * http://www.hypeframework.org/ & https://github.com/hype/HYPE_Processing
+ * https://www.hypeframework.io/ & https://github.com/hype/HYPE_Processing
  * 
  * Copyright (c) 2013-2017 Joshua Davis
  *  
