@@ -178,6 +178,31 @@ public class HFlowField {
 		return field[idx].get();
 	}
 
+	/** Blends the four surrounding cell centers into target, clamping at the edges.
+	 * The magnitude is preserved at cell centers and may fall between opposing vectors.
+	 */
+	public PVector getSmoothVector(float px, float py, PVector target) {
+		float u = constrain((px-x)/resolution - 0.5f, 0, cols-1);
+		float v = constrain((py-y)/resolution - 0.5f, 0, rows-1);
+		int col = (int)u, row = (int)v;
+		int left = row*cols + col;
+		int right = col+1 < cols ? left+1 : left;
+		int down = row+1 < rows ? cols : 0;
+		PVector a = field[left], b = field[right];
+		PVector c = field[left+down], d = field[right+down];
+		u -= col;
+		v -= row;
+		return target.set(
+			bilinear(a.x,b.x,c.x,d.x,u,v),
+			bilinear(a.y,b.y,c.y,d.y,u,v),
+			bilinear(a.z,b.z,c.z,d.z,u,v));
+	}
+
+	private static float bilinear(float a, float b, float c, float d, float u, float v) {
+		float top = a + (b-a)*u;
+		return top + (c + (d-c)*u - top)*v;
+	}
+
 	public float getRotation(float myX, float myY) {
 		return getVector(myX, myY).heading2D();
 	}
