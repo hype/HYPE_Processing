@@ -198,6 +198,35 @@ public class HColorField implements HColorist {
 		return HColors.merge(maxClrs[0],maxClrs[1],maxClrs[2],maxClrs[3]);
 	}
 
+	/** Blends overlapping points by distance. The base color fills any
+	 * remaining weight and supplies alpha unless appliesAlpha is enabled.
+	 */
+	public int getWeightedColor(float x, float y, int baseColor) {
+		float reach = maxDistance();
+		float total = 0, a = 0, r = 0, g = 0, b = 0;
+		for(int i=0; i<colorPoints.size(); i++) {
+			HColorPoint pt = colorPoints.get(i);
+			float limit = reach * pt.radius;
+			if(limit <= 0) continue;
+			float t = 1 - HMath.dist(x, y, pt.x, pt.y)/limit;
+			if(t <= 0) continue;
+			float weight = t*t*(3-2*t);
+			total += weight;
+			if(appliesAlpha) a += weight * HColors.getAlpha(pt.clr);
+			r += weight * HColors.getRed(pt.clr);
+			g += weight * HColors.getGreen(pt.clr);
+			b += weight * HColors.getBlue(pt.clr);
+		}
+		if(total == 0) return baseColor;
+		float base = Math.max(0, 1-total);
+		float scale = 1 / (total+base);
+		int alpha = HColors.getAlpha(baseColor);
+		return HColors.merge(appliesAlpha ? Math.round((a+base*alpha)*scale) : alpha,
+			Math.round((r+base*HColors.getRed(baseColor))*scale),
+			Math.round((g+base*HColors.getGreen(baseColor))*scale),
+			Math.round((b+base*HColors.getBlue(baseColor))*scale));
+	}
+
 	// APPLY //
 
 	/**
