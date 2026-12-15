@@ -139,6 +139,8 @@ public class HMagneticField extends HBehavior {
 			}
 
 			d = distance.mag() / 5;
+			// At the pole there is no direction. Keep the other poles' forces.
+			if(d == 0) continue;
 
 			distance.normalize();
 			distance.mult(abs(p.polarity));
