@@ -15,6 +15,7 @@ public class HFlowField {
 
 	//TODO: 3D grid of directional forces
 	PVector[] field;
+	private PVector[] generated;
 
 	int cols, rows;
 	int resolution;
@@ -114,6 +115,9 @@ public class HFlowField {
 
 	public HFlowField init() {
 		field = new PVector[cols * rows];
+		// setField can supply a sketch's own vector. Only reuse ours.
+		generated = new PVector[field.length];
+		for(int i=0; i<field.length; i++) generated[i] = new PVector();
 		generate();
         return this;
 	}
@@ -163,7 +167,7 @@ public class HFlowField {
 			float noiseY = row * noiseIncY;
 
 			float theta = map(H.app().noise(noiseX,noiseY,noiseZ), 0.0f, 1.0f, 0.0f, PConstants.TWO_PI);
-			field[i] = new PVector(cos(theta), sin(theta));
+			field[i] = generated[i].set(cos(theta), sin(theta), 0);
 
 			// field[i].mult(random(0, 4));
 		}//end for
@@ -171,15 +175,24 @@ public class HFlowField {
         return this;
 	}//end generate
 
-	public PVector getVector(float myX, float myY) {
+	private PVector vectorAt(float myX, float myY) {
 		int col = (int) Math.floor(constrain((float) Math.floor(myX - x)/resolution, 0, cols-1));
 		int row = (int) Math.floor(constrain((float) Math.floor(myY - y)/resolution, 0, rows-1));
 		int idx = row * cols + col;
-		return field[idx].get();
+		return field[idx];
+	}
+
+	public PVector getVector(float myX, float myY) {
+		return vectorAt(myX, myY).copy();
+	}
+
+	/** Writes all three components into target so a loop can reuse one vector. */
+	public PVector getVector(float myX, float myY, PVector target) {
+		return target.set(vectorAt(myX, myY));
 	}
 
 	public float getRotation(float myX, float myY) {
-		return getVector(myX, myY).heading2D();
+		return vectorAt(myX, myY).heading2D();
 	}
 
 	public HFlowField display() {
