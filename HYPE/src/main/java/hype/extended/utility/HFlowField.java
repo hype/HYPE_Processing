@@ -183,6 +183,7 @@ public class HFlowField {
 	}
 
 	public HFlowField display() {
+		H.app().pushStyle();
 		
 		for (int i = 0; i < cols * rows; i++) {
 
@@ -210,6 +211,7 @@ public class HFlowField {
 			H.app().popMatrix();
 		}
 
+		H.app().popStyle();
 		return this;
 	}//end display
 
